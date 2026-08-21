@@ -85,7 +85,7 @@ writing, so the copy sounds like the same publication, not a generic translation
 | 0:00–0:03 | <hook line, in Kabuverdianu> | <short punchy overlay text> |
 | 0:03–0:0X | <stat reveal + one line of context, in Kabuverdianu> | <the number/fact as bold overlay text> |
 | 0:0X–0:0Y | <optional: one more line of context or a "why it matters"> | <supporting overlay text, if any> |
-| 0:0Y–end | <CTA line, in Kabuverdianu, telling viewers to read the full article> | "Lê artigu kompletu — link na bio" (or equivalent) |
+| 0:0Y–end | <CTA line, in Kabuverdianu, telling viewers to read the full article> | "Lé artigu konplétu — link na bio" (or equivalent) |
 
 Keep total runtime to roughly 15–30 seconds — this is a Reel, not a documentary. Three to four
 script rows is usually enough; don't pad it out.

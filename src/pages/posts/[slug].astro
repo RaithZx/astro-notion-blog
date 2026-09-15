@@ -388,10 +388,12 @@ const breadcrumbSchema = {
       <PostTags post={post} />
     </div>
 
-    <!-- End-of-article ad -->
-    <div class="max-w-3xl mx-auto my-8">
-      <AdUnit label="In-Article Ad — 728×90" format="horizontal" />
-    </div>
+    <!-- End-of-article ad (Members only, per ADR 0003 — no ads for Anonymous Users or crawlers) -->
+    {isSignedIn && (
+      <div class="max-w-3xl mx-auto my-8">
+        <AdUnit label="In-Article Ad — 728×90" format="horizontal" />
+      </div>
+    )}
 
     <!-- Read Next Section -->
     <RelatedArticles

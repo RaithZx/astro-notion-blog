@@ -10,6 +10,14 @@ export interface Props {
 }
 
 const { block, headings } = Astro.props
+
+// The default callout color leaves ds-callout-deep's teal background in place,
+// which needs the near-white on-tertiary-container text to stay readable.
+// Any other Notion color (e.g. gray_background, blue_background) overrides the
+// background with a light pastel fill via notion-color.css, so forcing white
+// text there would make it unreadable — fall back to the normal on-surface
+// text color instead, same as inline colored text spans do.
+const hasCustomColor = block.Callout.Color && block.Callout.Color !== 'default'
 ---
 
 <div class={`callout ds-callout-deep flex gap-4 items-start p-6 sm:p-8 my-8 ${snakeToKebab(block.Callout.Color)}`}>
@@ -24,7 +32,7 @@ const { block, headings } = Astro.props
       </div>
     )
   }
-  <div class="text-on-tertiary-container/90 leading-relaxed">
+  <div class={`${hasCustomColor ? 'text-on-surface' : 'text-on-tertiary-container/90'} leading-relaxed`}>
     {
       block.Callout.RichTexts.map((richText: interfaces.RichText) => (
         <RichText richText={richText} />

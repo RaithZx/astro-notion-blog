@@ -1,17 +1,22 @@
 ---
-import { RichText } from '../../lib/interfaces.ts'
+import { RichText as RichTextType } from '../../lib/interfaces.ts'
+import RichText from './RichText.astro'
 
 export interface Props {
-  richTexts: RichText[]
+  richTexts: RichTextType[]
 }
 
 const { richTexts } = Astro.props
 ---
 
 {
-  richTexts.length > 0 && richTexts[0].Text.Content && (
+  richTexts.length > 0 && (
     <div class="caption">
-      <div>{richTexts[0].Text.Content}</div>
+      <div>
+        {richTexts.map((richText: RichTextType) => (
+          <RichText richText={richText} />
+        ))}
+      </div>
     </div>
   )
 }

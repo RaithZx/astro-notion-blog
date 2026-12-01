@@ -20,8 +20,11 @@ export const REQUEST_TIMEOUT_MS = parseInt(
 )
 export const ENABLE_LIGHTBOX = import.meta.env.ENABLE_LIGHTBOX
 export const COMING_SOON = import.meta.env.COMING_SOON || process.env.COMING_SOON || 'false'
+// Publisher IDs are public (they appear in every page's HTML), so a default is safe.
 export const PUBLIC_ADSENSE_PUBLISHER_ID =
-  import.meta.env.PUBLIC_ADSENSE_PUBLISHER_ID ?? process.env.PUBLIC_ADSENSE_PUBLISHER_ID ?? ''
+  import.meta.env.PUBLIC_ADSENSE_PUBLISHER_ID ||
+  process.env.PUBLIC_ADSENSE_PUBLISHER_ID ||
+  'ca-pub-9163164502475706'
 
 export const RESEND_API_KEY =
   import.meta.env.RESEND_API_KEY || process.env.RESEND_API_KEY || ''

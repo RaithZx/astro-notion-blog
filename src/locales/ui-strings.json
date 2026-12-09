@@ -296,5 +296,13 @@
       "subheading": "Nu ka atxa kel pagina li",
       "cta": "Bai pa inisiu"
     }
+  },
+  "email": {
+    "newPost": {
+      "intro": "[] Ten un nobu artigu na Ligadu:",
+      "cta": "[] Lê más",
+      "reason": "[] Bu ta resebe avisu kantu ten nobu artigu na siti.",
+      "unsubscribe": "[] Sai di lista di email"
+    }
   }
 }

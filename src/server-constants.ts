@@ -30,7 +30,5 @@ export const RESEND_API_KEY =
   import.meta.env.RESEND_API_KEY || process.env.RESEND_API_KEY || ''
 export const RESEND_AUDIENCE_ID =
   import.meta.env.RESEND_AUDIENCE_ID || process.env.RESEND_AUDIENCE_ID || ''
-export const RESEND_FROM_EMAIL =
-  import.meta.env.RESEND_FROM_EMAIL || process.env.RESEND_FROM_EMAIL || ''
 export const CLERK_WEBHOOK_SECRET =
   import.meta.env.CLERK_WEBHOOK_SECRET || process.env.CLERK_WEBHOOK_SECRET || ''

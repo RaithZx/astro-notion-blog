@@ -20,7 +20,7 @@ Remove the newsletter system entirely:
 - Convert all newsletter CTAs ("Fika Ligadu" banners, footer, mobile drawer) to `ligadu-open-sign-in` buttons that trigger `Clerk.openSignIn({})`
 - The homepage band loses its email input and becomes a value-prop + button
 
-Article notifications (emailing Members when new content is published) will be implemented separately as a Notion webhook → transactional email flow, with no frontend changes required.
+Article notifications (emailing Members when new content is published) will be implemented separately, with no frontend changes required. *Update 2026-11-05: built as a daily check in `ligadu-backoffice` that sends a Resend broadcast, not a Notion webhook, so emails can wait until the post is live and go out in the morning.*
 
 ## Alternatives considered
 
@@ -32,4 +32,4 @@ Article notifications (emailing Members when new content is published) will be i
 
 - Simpler codebase: ~200 lines of JS removed from Layout.astro
 - Single identity: one user = one Clerk account, no orphaned email-only subscribers
-- Email notifications are not yet implemented — Members sign up but receive no emails until the Notion webhook is built
+- Email notifications ship separately from `ligadu-backoffice`; each email includes a one-click unsubscribe

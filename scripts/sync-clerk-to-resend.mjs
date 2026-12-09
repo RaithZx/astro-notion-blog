@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // One-time script: populate Resend Audience from all existing Clerk users.
 // Run once after setting up Resend: node scripts/sync-clerk-to-resend.mjs
+// Safe to re-run: contacts already in Resend are left alone, so anyone who
+// unsubscribed stays unsubscribed.
 
 import 'dotenv/config'
 import { createClerkClient } from '@clerk/backend'
@@ -38,12 +40,20 @@ while (true) {
       continue
     }
 
+    const { data: existing } = await resend.contacts.get({
+      audienceId,
+      email: primary.emailAddress,
+    })
+    if (existing) {
+      skipped++
+      continue
+    }
+
     const { error } = await resend.contacts.create({
       audienceId,
       email: primary.emailAddress,
       firstName: user.firstName ?? undefined,
       lastName: user.lastName ?? undefined,
-      unsubscribed: false,
     })
 
     if (error) {

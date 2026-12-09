@@ -15,7 +15,7 @@ A search or AI-answer-engine bot (Googlebot, Bingbot, GPTBot, ClaudeBot, etc.), 
 The hard wall shown to Anonymous Users (excluding Known Crawlers) on article pages. Renders title + excerpt + Clerk signup/sign-in prompt. No body content is sent in the HTML response for anonymous, non-crawler requests.
 
 **Article Notification**
-An email sent to Members when a new article is published. Triggered by a Notion webhook → email function (not yet implemented). Not a newsletter — no separate subscription list, no unsubscribe flow beyond deleting the Clerk account.
+An email sent to Members when a new article is published: featured image, title, excerpt, a teaser of up to 100 words, and a link to the article. Sent by `ligadu-backoffice`. Not a newsletter — there is no separate signup, but every email has a one-click unsubscribe handled by Resend.
 
 **"Fika Ligadu" Banner**
 A conversion touchpoint for Anonymous Users. Contains a value proposition and a single button that opens the Clerk sign-in/sign-up modal. Appears on the homepage and in the footer. No email input.
@@ -39,7 +39,6 @@ Anonymous User
 - Clerk's built-in UI has the sign-up toggle — no separate sign-up button needed in the nav
 - All elements with class `ligadu-open-sign-in` trigger `Clerk.openSignIn({})` (wired globally in Layout.astro)
 
-## Article Notifications (future)
+## Article Notifications
 
-Notion publish webhook → reads all Clerk users → sends transactional email (provider TBD: Resend / Postmark).
-Not implemented. No infrastructure exists yet.
+A daily GitHub Action in `ligadu-backoffice` calls `/api/cron/notify`, which picks the oldest post with an empty `NotifiedAt` in Notion, confirms it is live on ligadu.com, and sends one Resend broadcast. Before sending it makes the Resend contact list match Clerk: it adds new Members, moves changed email addresses (keeping any unsubscribe), and removes contacts with no Clerk account. Email copy lives in the `email` section of `src/locales/ui-strings.md` and reaches the backoffice through `/email-strings.json`.

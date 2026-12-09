@@ -292,3 +292,16 @@
 - pageTitle: Págin nu inkontra — Ligadu
 - subheading: Nu ka atxa kel pagina li
 - cta: Bai pa inisiu
+
+## email
+
+### newPost
+<!-- Email sent to Members when a new article is published. Lines marked [] are unreviewed drafts: new-post emails will not send until every [] is removed. -->
+<!-- intro: first line of the email, above the article title. -->
+- intro: [] Ten un nobu artigu na Ligadu:
+<!-- cta: button linking to the article. Keep it short. -->
+- cta: [] Lê más
+<!-- reason: small footer text saying why the reader gets this email. -->
+- reason: [] Bu ta resebe avisu kantu ten nobu artigu na siti.
+<!-- unsubscribe: footer link that removes the reader from these emails. -->
+- unsubscribe: [] Sai di lista di email

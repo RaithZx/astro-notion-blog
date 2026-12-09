@@ -77,13 +77,12 @@ export const POST: APIRoute = async ({ request }) => {
       email: primary.email_address,
       firstName: first_name ?? undefined,
       lastName: last_name ?? undefined,
-      unsubscribed: false,
     })
   }
 
-  // user.deleted: Clerk does not include the email in the deletion payload.
-  // To auto-remove from Resend, store clerkId→email at creation time.
-  // For now, acknowledge and handle removal manually in the Resend dashboard.
+  // user.deleted and email changes: handled by ligadu-backoffice, which compares
+  // Clerk with Resend before each send (lib/member-sync.ts). Clerk's deletion
+  // payload has no email, so this webhook can't identify the contact.
 
   return new Response(null, { status: 200 })
 }

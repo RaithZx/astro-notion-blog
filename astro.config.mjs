@@ -13,8 +13,9 @@ import CoverImageDownloader from './src/integrations/cover-image-downloader';
 import CustomIconDownloader from './src/integrations/custom-icon-downloader';
 import FeaturedImageDownloader from './src/integrations/featured-image-downloader';
 import PostContentImageDownloader from './src/integrations/post-content-image-downloader';
-// PublicNotionCopier no longer needed - images are now in src/assets/ and handled by Astro
-// import PublicNotionCopier from './src/integrations/public-notion-copier';
+// Pages render images through Astro, but og:image tags and new-post emails need
+// stable public URLs at /notion/<id>/<file>, which this integration provides.
+import PublicNotionCopier from './src/integrations/public-notion-copier';
 
 // Tag pages thin enough to keep out of the sitemap (2 posts each) are
 // intentionally excluded here rather than in the tag data itself.
@@ -128,6 +129,6 @@ export default defineConfig({
     CustomIconDownloader(),
     FeaturedImageDownloader(),
     PostContentImageDownloader(), // Download images from post content blocks
-    // PublicNotionCopier() - removed, images now in src/assets/ and handled by Astro
+    PublicNotionCopier(),
   ],
 });

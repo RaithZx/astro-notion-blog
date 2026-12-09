@@ -4,7 +4,7 @@ import { Resend } from 'resend'
 import {
   CLERK_WEBHOOK_SECRET,
   RESEND_API_KEY,
-  RESEND_AUDIENCE_ID,
+  RESEND_SEGMENT_ID,
 } from '../../../server-constants'
 
 interface ClerkEmailAddress {
@@ -34,8 +34,8 @@ interface ClerkUserDeletedEvent {
 type ClerkWebhookEvent = ClerkUserCreatedEvent | ClerkUserDeletedEvent
 
 export const POST: APIRoute = async ({ request }) => {
-  if (!CLERK_WEBHOOK_SECRET) {
-    return new Response('Webhook secret not configured', { status: 500 })
+  if (!CLERK_WEBHOOK_SECRET || !RESEND_API_KEY || !RESEND_SEGMENT_ID) {
+    return new Response('Webhook not configured', { status: 500 })
   }
 
   const svixId = request.headers.get('svix-id')
@@ -72,12 +72,19 @@ export const POST: APIRoute = async ({ request }) => {
       return new Response('No primary email', { status: 400 })
     }
 
-    await resend.contacts.create({
-      audienceId: RESEND_AUDIENCE_ID,
+    const { error } = await resend.contacts.create({
       email: primary.email_address,
       firstName: first_name ?? undefined,
       lastName: last_name ?? undefined,
+      segments: [{ id: RESEND_SEGMENT_ID }],
     })
+    // The SDK returns errors instead of throwing. Answer 500 so Clerk retries
+    // and the failure shows in the Clerk Dashboard; ligadu-backoffice's member
+    // sync still adds anyone missed before the next send.
+    if (error) {
+      console.error('Resend contact create failed:', error.message)
+      return new Response('Failed to add contact', { status: 500 })
+    }
   }
 
   // user.deleted and email changes: handled by ligadu-backoffice, which compares

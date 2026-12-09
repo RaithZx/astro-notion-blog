@@ -298,10 +298,10 @@
 ### newPost
 <!-- Email sent to Members when a new article is published. Lines marked [] are unreviewed drafts: new-post emails will not send until every [] is removed. -->
 <!-- intro: first line of the email, above the article title. -->
-- intro: [] Ten un nobu artigu na Ligadu:
+- intro: Ten un artigu novu na Ligadu:
 <!-- cta: button linking to the article. Keep it short. -->
-- cta: [] Lê más
+- cta: Lé más
 <!-- reason: small footer text saying why the reader gets this email. -->
-- reason: [] Bu ta resebe avisu kantu ten nobu artigu na siti.
+- reason: Bu ta resebe un avisu kada bês ki ten un artigu novu na site.
 <!-- unsubscribe: footer link that removes the reader from these emails. -->
-- unsubscribe: [] Sai di lista di email
+- unsubscribe: Sai di lista di email

@@ -299,10 +299,10 @@
   },
   "email": {
     "newPost": {
-      "intro": "[] Ten un nobu artigu na Ligadu:",
-      "cta": "[] Lê más",
-      "reason": "[] Bu ta resebe avisu kantu ten nobu artigu na siti.",
-      "unsubscribe": "[] Sai di lista di email"
+      "intro": "Ten un artigu novu na Ligadu:",
+      "cta": "Lé más",
+      "reason": "Bu ta resebe un avisu kada bês ki ten un artigu novu na site.",
+      "unsubscribe": "Sai di lista di email"
     }
   }
 }

@@ -26,10 +26,3 @@ export const PUBLIC_ADSENSE_PUBLISHER_ID =
   process.env.PUBLIC_ADSENSE_PUBLISHER_ID ||
   'ca-pub-9163164502475706'
 
-export const RESEND_API_KEY =
-  import.meta.env.RESEND_API_KEY || process.env.RESEND_API_KEY || ''
-// Resend Segment that holds the Members list (same one ligadu-backoffice sends to).
-export const RESEND_SEGMENT_ID =
-  import.meta.env.RESEND_SEGMENT_ID || process.env.RESEND_SEGMENT_ID || ''
-export const CLERK_WEBHOOK_SECRET =
-  import.meta.env.CLERK_WEBHOOK_SECRET || process.env.CLERK_WEBHOOK_SECRET || ''

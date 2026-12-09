@@ -35,6 +35,9 @@ type ClerkWebhookEvent = ClerkUserCreatedEvent | ClerkUserDeletedEvent
 
 export const POST: APIRoute = async ({ request }) => {
   if (!CLERK_WEBHOOK_SECRET || !RESEND_API_KEY || !RESEND_SEGMENT_ID) {
+    console.error(
+      '[clerk-webhook] missing CLERK_WEBHOOK_SECRET, RESEND_API_KEY or RESEND_SEGMENT_ID'
+    )
     return new Response('Webhook not configured', { status: 500 })
   }
 
@@ -43,6 +46,7 @@ export const POST: APIRoute = async ({ request }) => {
   const svixSignature = request.headers.get('svix-signature')
 
   if (!svixId || !svixTimestamp || !svixSignature) {
+    console.warn('[clerk-webhook] rejected: missing svix headers')
     return new Response('Missing svix headers', { status: 400 })
   }
 
@@ -57,6 +61,9 @@ export const POST: APIRoute = async ({ request }) => {
       'svix-signature': svixSignature,
     }) as ClerkWebhookEvent
   } catch {
+    console.warn(
+      `[clerk-webhook] rejected ${svixId}: invalid signature. CLERK_WEBHOOK_SECRET must be the Signing Secret of the Clerk endpoint that points here`
+    )
     return new Response('Invalid webhook signature', { status: 400 })
   }
 
@@ -82,9 +89,12 @@ export const POST: APIRoute = async ({ request }) => {
     // and the failure shows in the Clerk Dashboard; ligadu-backoffice's member
     // sync still adds anyone missed before the next send.
     if (error) {
-      console.error('Resend contact create failed:', error.message)
+      console.error(
+        `[clerk-webhook] ${svixId}: Resend contact create failed: ${error.message}`
+      )
       return new Response('Failed to add contact', { status: 500 })
     }
+    console.log(`[clerk-webhook] ${svixId}: added ${event.data.id} to Resend`)
   }
 
   // user.deleted and email changes: handled by ligadu-backoffice, which compares

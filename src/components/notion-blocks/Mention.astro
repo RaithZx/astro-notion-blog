@@ -1,9 +1,12 @@
 ---
+import uiStrings from '../../locales/ui-strings.json'
 import { Post } from '../../lib/interfaces.ts'
 import { getPostByPageId } from '../../lib/notion/client'
 import { getPostLink } from '../../lib/blog-helpers.ts'
 import '../../styles/notion-color.css'
 import arrow from '../../images/icon-arrow-link.svg'
+
+const nb = uiStrings.app.notionBlocks
 
 export interface Props {
   pageId: string
@@ -28,12 +31,12 @@ if (pageId) {
             <img
               src={post.Icon.Url}
               class="notion-icon"
-              alt="Post title icon in a page link"
+              alt={nb.pageLinkIconAlt}
             />
           ) : (
             '📄'
           )}
-          <img src={arrow.src} class="icon-link" alt="Arrow icon of a page link" />
+          <img src={arrow.src} class="icon-link" alt={nb.pageLinkArrowAlt} />
         </span>
         <span class="text">{post.Title}</span>
       </>
@@ -42,9 +45,9 @@ if (pageId) {
     <a class="link">
       <span class="icon">
         🚫
-        <img src={arrow.src} class="icon-link" alt="Arrow icon of a page link" />
+        <img src={arrow.src} class="icon-link" alt={nb.pageLinkArrowAlt} />
       </span>
-      <span class="text not-found">Post not found</span>
+      <span class="text not-found">{nb.pageLinkNotFound}</span>
     </a>
   )
 }

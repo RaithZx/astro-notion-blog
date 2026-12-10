@@ -1,4 +1,6 @@
 ---
+import uiStrings from '../locales/ui-strings.json'
+
 export interface Props {
   class?: string
 }
@@ -10,7 +12,7 @@ const { class: className = '' } = Astro.props
   <a
     href="https://linkedin.com/company/ligadu"
     class="social-icon"
-    aria-label="LinkedIn"
+    aria-label={uiStrings.app.layout.socialLinkedInAriaLabel}
     target="_blank"
     rel="noopener noreferrer"
   >
@@ -23,7 +25,7 @@ const { class: className = '' } = Astro.props
   <a
     href="https://www.instagram.com/ligadu.cv/"
     class="social-icon"
-    aria-label="Instagram"
+    aria-label={uiStrings.app.layout.socialInstagramAriaLabel}
     target="_blank"
     rel="noopener noreferrer"
   >

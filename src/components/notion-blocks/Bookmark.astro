@@ -1,10 +1,13 @@
 ---
+import uiStrings from '../../locales/ui-strings.json'
 import createMetascraper from 'metascraper'
 import metascraperDescription from 'metascraper-description'
 import metascraperImage from 'metascraper-image'
 import metascraperTitle from 'metascraper-title'
 import { isAmazonURL } from '../../lib/blog-helpers.ts'
 import * as interfaces from '../../lib/interfaces.ts'
+
+const nb = uiStrings.app.notionBlocks
 
 export interface Props {
   block: interfaces.Block
@@ -53,7 +56,7 @@ try {
                 <div>
                   <img
                     src={`https://www.google.com/s2/favicons?domain=${url.hostname}`}
-                    alt="Favicon of the bookmark site"
+                    alt={nb.bookmarkFaviconAlt}
                     loading="lazy"
                   />
                 </div>
@@ -64,7 +67,7 @@ try {
               {metadata && metadata.image && (
                 <img
                   src={metadata.image}
-                  alt="Site image of the bookmark"
+                  alt={nb.bookmarkImageAlt}
                   loading="lazy"
                 />
               )}

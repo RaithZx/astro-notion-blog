@@ -227,11 +227,11 @@ const articleSchema = {
 const primaryTag = post.Tags[0]
 const breadcrumbItems = primaryTag
   ? [
-      { label: 'Home', href: getNavLink('/') },
+      { label: uiStrings.app.post.breadcrumbHome, href: getNavLink('/') },
       { label: primaryTag.name, href: getTagLink(primaryTag.name) },
       { label: post.Title },
     ]
-  : [{ label: 'Home', href: getNavLink('/') }, { label: post.Title }]
+  : [{ label: uiStrings.app.post.breadcrumbHome, href: getNavLink('/') }, { label: post.Title }]
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',

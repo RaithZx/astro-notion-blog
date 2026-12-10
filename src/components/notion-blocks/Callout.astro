@@ -1,8 +1,11 @@
 ---
+import uiStrings from '../../locales/ui-strings.json'
 import * as interfaces from '../../lib/interfaces.ts'
 import { snakeToKebab } from '../../lib/style-helpers.ts'
 import RichText from './RichText.astro'
 import NotionBlocks from '../NotionBlocks.astro'
+
+const nb = uiStrings.app.notionBlocks
 
 export interface Props {
   block: interfaces.Block
@@ -27,7 +30,7 @@ const hasCustomColor = block.Callout.Color && block.Callout.Color !== 'default'
         {block.Callout.Icon.Type === 'emoji' ? (
           <span class="text-2xl leading-none">{block.Callout.Icon.Emoji}</span>
         ) : block.Callout.Icon.Type === 'external' ? (
-          <img src={block.Callout.Icon.Url} alt="Icon in a callout block" class="w-6 h-6" />
+          <img src={block.Callout.Icon.Url} alt={nb.calloutIconAlt} class="w-6 h-6" />
         ) : null}
       </div>
     )

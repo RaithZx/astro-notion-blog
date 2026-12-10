@@ -18,7 +18,7 @@ const s = uiStrings.app.search
       <div class="search-hints">
         <span class="hint-item"><kbd>↑↓</kbd> {s.hintNavigate}</span>
         <span class="hint-item"><kbd>↵</kbd> {s.hintOpen}</span>
-        <span class="hint-item"><kbd>⌘K</kbd> Abri</span>
+        <span class="hint-item"><kbd>⌘K</kbd> {s.hintOpenSearch}</span>
       </div>
     </div>
 
@@ -45,7 +45,7 @@ const s = uiStrings.app.search
       </div>
 
       <div class="search-results-header" style="display: none;">
-        <span id="search-result-count"></span>
+        <span id="search-result-count" data-one={s.resultCountOne} data-other={s.resultCountOther}></span>
       </div>
 
       <ul></ul>
@@ -424,7 +424,8 @@ const s = uiStrings.app.search
 
       setState('results')
       if (resultCount) {
-        resultCount.textContent = `${results.length} rezultadu${results.length !== 1 ? 's' : ''}`
+        const template = (results.length === 1 ? resultCount.dataset.one : resultCount.dataset.other) || ''
+        resultCount.textContent = template.replace('{{count}}', String(results.length))
       }
 
       results.forEach((item) => {

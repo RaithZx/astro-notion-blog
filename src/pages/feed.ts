@@ -1,8 +1,9 @@
 import rss from '@astrojs/rss'
 import { getAllPosts, getDatabase } from '../lib/notion/client'
 import { getPostLink } from '../lib/blog-helpers'
-const title = 'Ligadu'
-const description = 'Artigus di siensia i saudi'
+import uiStrings from '../locales/ui-strings.json'
+
+const { title, description } = uiStrings.app.feed
 export async function GET() {
   const [posts, database] = await Promise.all([getAllPosts(), getDatabase()])
 

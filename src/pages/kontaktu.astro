@@ -3,49 +3,56 @@ export const prerender = true
 
 import Layout from '../layouts/Layout.astro'
 import SupportCard from '../components/SupportCard.astro'
-import { getDatabase } from '../lib/notion/client.ts'
 import uiStrings from '../locales/ui-strings.json'
 
-const database = await getDatabase()
+const t = uiStrings.app.kontaktu
+// FAQ pairs q1/a1, q2/a2, ... in the order the linguist's file lists them.
+const faqStrings: Record<string, string> = t.faq
+const faq = Object.entries(faqStrings)
+  .filter(([key]) => /^q\d+$/.test(key))
+  .map(([key, question]) => ({
+    question,
+    answer: faqStrings[`a${key.slice(1)}`] ?? '',
+  }))
 ---
 
 <Layout
-  title={uiStrings.app.kontaktu.pageTitle}
-  description={uiStrings.app.kontaktu.pageDescription}
+  title={t.pageTitle}
+  description={t.pageDescription}
   path="/kontaktu"
   ogImage=""
 >
   <div slot="main">
     <div class="max-w-4xl mx-auto">
-      <h1 class="text-4xl font-bold font-headline text-on-surface mb-8">Nos Kontaktu</h1>
+      <h1 class="text-4xl font-bold font-headline text-on-surface mb-8">{t.heading}</h1>
 
       <div class="mb-12">
         <!-- Contact Information -->
         <div class="space-y-6">
-          <h2 class="text-2xl font-semibold font-headline text-on-surface mb-4">Informason di Kontaktu</h2>
+          <h2 class="text-2xl font-semibold font-headline text-on-surface mb-4">{t.infoHeading}</h2>
 
           <div class="space-y-4">
             <div class="flex items-start space-x-3">
               <div class="text-2xl">📧</div>
               <div>
-                <h3 class="font-semibold text-on-surface">Email</h3>
-                <p class="text-on-surface-variant">kontaktu [at] ligadu [dot] com</p>
+                <h3 class="font-semibold text-on-surface">{t.emailLabel}</h3>
+                <p class="text-on-surface-variant">{t.email}</p>
               </div>
             </div>
 
             <div class="flex items-start space-x-3">
               <div class="text-2xl">🌐</div>
               <div>
-                <h3 class="font-semibold text-on-surface">Website</h3>
-                <p class="text-on-surface-variant">www.ligadu.com</p>
+                <h3 class="font-semibold text-on-surface">{t.websiteLabel}</h3>
+                <p class="text-on-surface-variant">{t.website}</p>
               </div>
             </div>
 
             <div class="flex items-start space-x-3">
               <div class="text-2xl">💼</div>
               <div>
-                <h3 class="font-semibold text-on-surface">LinkedIn</h3>
-                <a href="#" class="text-primary hover:text-primary transition-colors">Ligadu</a>
+                <h3 class="font-semibold text-on-surface">{t.linkedinLabel}</h3>
+                <a href="#" class="text-primary hover:text-primary transition-colors">{t.linkedinLink}</a>
               </div>
             </div>
           </div>
@@ -55,31 +62,23 @@ const database = await getDatabase()
 
       <!-- FAQ Section -->
       <div class="bg-surface-container-low rounded-xl p-6">
-        <h2 class="text-2xl font-semibold font-headline text-on-surface mb-6">Perguntas ki kustuma ta fazedu</h2>
+        <h2 class="text-2xl font-semibold font-headline text-on-surface mb-6">{t.faqHeading}</h2>
 
         <div class="space-y-4">
-          <div>
-            <h3 class="font-semibold text-on-surface mb-2">N pode da algun sujiston di artigus pa publika?</h3>
-            <p class="text-on-surface-variant">Klaru! Nu gosta di resebe sujistons di artigus pa publika. Manda bus sujeston i nu ta odja si ta da pa publika ô nau.</p>
-          </div>
-
-          <div>
-            <h3 class="font-semibold text-on-surface mb-2">Modi ki N pode resebe artigus i otus informason sobri "Ligadu"?</h3>
-            <p class="text-on-surface-variant">Klika na buton "Inskreve" na parti di riba di pájina i poi bu informason di kontaktu. É di grasa!</p>
-          </div>
-
-          <div>
-            <h3 class="font-semibold text-on-surface mb-2">Bu tene algun prublema tékniku ku nos site?</h3>
-            <p class="text-on-surface-variant">Si bu tene algun prublema tékniku, manda nu un email ta splika kal ki é prublema i nu ta resolve-l mas rápidu posível.</p>
-          </div>
+          {faq.map(({ question, answer }) => (
+            <div>
+              <h3 class="font-semibold text-on-surface mb-2">{question}</h3>
+              <p class="text-on-surface-variant">{answer}</p>
+            </div>
+          ))}
         </div>
       </div>
 
       <SupportCard
         class="mt-8"
-        heading={uiStrings.app.kontaktu.supportHeading}
-        body={uiStrings.app.kontaktu.supportBody}
-        cta={uiStrings.app.kontaktu.supportCta}
+        heading={t.supportHeading}
+        body={t.supportBody}
+        cta={t.supportCta}
         placement="contact"
       />
     </div>

@@ -28,7 +28,7 @@ const btnBase = `flex items-center gap-2 px-4 py-2.5 min-h-[2.75rem] rounded-xl 
 const numberBase = `flex items-center justify-center min-w-[2.75rem] h-11 px-3 rounded-xl bg-surface-container-lowest text-on-surface text-sm font-medium no-underline transition-all hover:bg-surface-container-low ${focusRing}`
 ---
 
-<nav class="flex flex-col gap-4 w-full my-8 py-6" aria-label="Pagination Navigation">
+<nav class="flex flex-col gap-4 w-full my-8 py-6" aria-label={p.ariaLabel}>
   <div class="text-center">
     <span class="text-on-surface-variant text-sm font-medium">
       {p.pageOf.replace('{{current}}', String(currentPage)).replace('{{total}}', String(numberOfPages))}

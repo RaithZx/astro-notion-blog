@@ -102,7 +102,7 @@ form?.addEventListener('submit', async function(e) {
 When enabled, visitors will see:
 - A centered, full-screen landing page with Aurora background
 - Animated dark gradient effects (deep blues and purples)
-- Your site logo (uses `/ligadu_logo.png`)
+- Your site logo (uses `/ligadu-wordmark.svg`)
 - A headline: "Artigus di siensia, teknolojia i saúdi"
 - "Ta ben em brevi" (Coming soon)
 - An email signup form in a frosted glass effect box

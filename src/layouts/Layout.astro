@@ -64,10 +64,8 @@ const activeTag = activeTagMatch ? decodeURIComponent(activeTagMatch[1]) : null
 const siteTitle = title ? `${title}` : app.site.defaultTitle
 const siteDescription = description ? description : database.Description
 const siteURL = new URL(getNavLink(path), Astro.site).toString()
-const siteOGImage = new URL(
-  getStaticFilePath('/ligadu_logo.png'),
-  Astro.site
-)
+const siteOGImage = new URL(getStaticFilePath('/og-default.png'), Astro.site)
+const siteLogo = new URL(getStaticFilePath('/logo.png'), Astro.site)
 
 let coverImageURL: string
 if (database.Cover) {
@@ -96,7 +94,7 @@ const organizationSchema = {
   '@type': 'Organization',
   name: 'Ligadu',
   url: Astro.site,
-  logo: siteOGImage.toString(),
+  logo: siteLogo.toString(),
   sameAs: ['https://linkedin.com/company/ligadu', 'https://www.instagram.com/ligadu.cv/'],
 }
 
@@ -133,9 +131,9 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
     <link rel="alternate" type="application/rss+xml" title="Ligadu" href={getStaticFilePath('/feed')} />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="/ligadu_logo.png" />
-    <link rel="shortcut icon" href="/ligadu_logo.png" />
-    <link rel="apple-touch-icon" href="/ligadu_logo.png" />
+    <link rel="icon" href={getStaticFilePath('/favicon.ico')} sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href={getStaticFilePath('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={getStaticFilePath('/apple-touch-icon.png')} />
     <meta property="og:url" content={siteURL} />
     <meta property="og:title" content={siteTitle} />
     <meta property="og:description" content={siteDescription} />

@@ -188,6 +188,8 @@
 - footerSupportHeading: Apoia-nu
 - footerSupportCta: ☕ Apoia-nu no Buy Me a Coffee
 - drawerSupportCta: ☕ Apoia-nu
+<!-- headerSupportCta: small button in the top bar on computers, next to the sign-in button. Lines marked [] are unreviewed drafts: they stay hidden on the live site until the [] is removed. Keep it to one or two words. -->
+- headerSupportCta: ☕ Apoia-nu
 
 ### search
 - placeholder: Piskiza…
@@ -242,6 +244,12 @@
 - shareFacebookAriaLabel: Partilha na Facebook
 - shareWhatsAppAriaLabel: Partilha na WhatsApp
 - shareCopyLinkAriaLabel: Kopia link
+<!-- shareSupportAriaLabel: read aloud by screen readers for the coffee icon in the share bar beside the article (the icon has no visible text). -->
+- shareSupportAriaLabel: Apoia Ligadu na Buy Me a Coffee
+<!-- supportCard*: small card at the end of every article, after the tags. Friendly, never pushy. -->
+- supportCardHeading: Bu gosta di es artigu?
+- supportCardBody: Ligadu é independenti i di grasa pa tudu algen. Si bu kre djuda-nu kontinua ta skrebe, bu pode paga-nu un kafé.
+- supportCardCta: ☕ Paga-nu un kafé
 - relatedHeading: Artigus di Mesmu Tipu
 - viewAllPosts: Odja tudu artigu
 - latestHeading: Kes Ultimu Artigu ki sai
@@ -279,6 +287,10 @@
 ### kontaktu
 - pageTitle: Kontaktu
 - pageDescription: Kontakta Ligadu. Faze perguntas, manda sujiston, ô partilha ku nos.
+<!-- support*: section at the bottom of the Contact page. -->
+- supportHeading: Apoia Ligadu
+- supportBody: Ligadu ta kontinua ta ser di grasa pa tudu algen. Si bu gosta di nos trabadju, bu pode apoia-nu na Buy Me a Coffee.
+- supportCta: ☕ Apoia-nu
 
 ### privasidadi
 - pageTitle: Régras di Privasidadi
@@ -293,6 +305,14 @@
 - subheading: Nu ka atxa kel pagina li
 - cta: Bai pa inisiu
 
+### welcome
+<!-- Small note shown once, in a corner of the page, right after someone creates a Ligadu account. The reader can close it. -->
+- heading: Obrigadu pa djunta Ligadu!
+- body: Gosi bu ta resebe novu artigu na bu email. Si bu kre apoia nos trabadju, bu pode pâga-nu un kafé.
+- cta: ☕ Apoia-nu
+<!-- closeAriaLabel: read aloud by screen readers for the × button that closes the note. -->
+- closeAriaLabel: Fitxa
+
 ## email
 
 ### newPost
@@ -305,3 +325,6 @@
 - reason: Bu ta resebe un avisu kada bês ki ten un artigu novu na site.
 <!-- unsubscribe: footer link that removes the reader from these emails. -->
 - unsubscribe: Sai di lista di email
+<!-- supportText, supportCta: last line of the email card, below the "Read more" button, with a link to Buy Me a Coffee. Unlike the lines above, a [] here does not stop the email: the line is just left out until it is reviewed. -->
+- supportText: Bu gosta di Ligadu? Bu pode apoia-nu ku un kafé.
+- supportCta:  ☕ Apoia-nu

@@ -22,8 +22,11 @@ import RelatedArticles from '../../components/RelatedArticles.astro'
 import LatestPosts from '../../components/LatestPosts.astro'
 import ContentGate from '../../components/ContentGate.astro'
 import AdUnit from '../../components/AdUnit.astro'
+import SupportCard from '../../components/SupportCard.astro'
 import Breadcrumbs from '../../components/Breadcrumbs.astro'
 import uiStrings from '../../locales/ui-strings.json'
+import { SUPPORT_URL } from '../../server-constants.ts'
+import { isCopyReviewed } from '../../lib/ui-copy.ts'
 
 const { slug } = Astro.params
 const { userId } = Astro.locals.auth()
@@ -179,6 +182,7 @@ function estimateReadTime(blockCount: number): number {
   return Math.max(1, Math.ceil((blockCount * 30) / 220))
 }
 const readTime = isSignedIn ? estimateReadTime(blocks.length) : null
+const showShareSupport = isCopyReviewed(uiStrings.app.post.shareSupportAriaLabel)
 
 const postURL = new URL(getPostLink(post.Slug), Astro.site).toString()
 
@@ -353,6 +357,26 @@ const breadcrumbSchema = {
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
               </svg>
             </button>
+            {showShareSupport && (
+              <a
+                href={SUPPORT_URL}
+                class="text-on-surface-variant hover:text-[#40DCA5] transition-colors flex justify-center"
+                target="_blank"
+                rel="nofollow noopener noreferrer"
+                aria-label={uiStrings.app.post.shareSupportAriaLabel}
+                title={uiStrings.app.post.shareSupportAriaLabel}
+                data-umami-event="support_clicked"
+                data-umami-event-placement="share_rail"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+                  <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+                  <line x1="6" x2="6" y1="2" y2="4"></line>
+                  <line x1="10" x2="10" y1="2" y2="4"></line>
+                  <line x1="14" x2="14" y1="2" y2="4"></line>
+                </svg>
+              </a>
+            )}
           </aside>
 
           <!-- Article Text -->
@@ -387,6 +411,17 @@ const breadcrumbSchema = {
     <div class="max-w-3xl mx-auto mt-10 pt-8 border-t border-outline-variant/25">
       <PostTags post={post} />
     </div>
+
+    <!-- End-of-article support card, for readers who got the full article (not the content gate) -->
+    {showFullContent && (
+      <SupportCard
+        class="max-w-3xl mx-auto mt-10"
+        heading={uiStrings.app.post.supportCardHeading}
+        body={uiStrings.app.post.supportCardBody}
+        cta={uiStrings.app.post.supportCardCta}
+        placement="article_end"
+      />
+    )}
 
     <!-- End-of-article ad (Members only, per ADR 0003 — no ads for Anonymous Users or crawlers) -->
     {isSignedIn && (

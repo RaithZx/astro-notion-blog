@@ -192,7 +192,8 @@
       "footerTopicsHeading": "Asuntus",
       "footerSupportHeading": "Apoia-nu",
       "footerSupportCta": "☕ Apoia-nu no Buy Me a Coffee",
-      "drawerSupportCta": "☕ Apoia-nu"
+      "drawerSupportCta": "☕ Apoia-nu",
+      "headerSupportCta": "[] ☕ Apoia"
     },
     "search": {
       "placeholder": "Piskiza…",
@@ -246,6 +247,10 @@
       "shareFacebookAriaLabel": "Partilha na Facebook",
       "shareWhatsAppAriaLabel": "Partilha na WhatsApp",
       "shareCopyLinkAriaLabel": "Kopia link",
+      "shareSupportAriaLabel": "[] Apoia Ligadu na Buy Me a Coffee",
+      "supportCardHeading": "[] Bu gosta di es artigu?",
+      "supportCardBody": "[] Ligadu é independenti i di grasa pa tudu algen. Si bu kre djuda-nu kontinua ta skrebe, bu pode pâga-nu un kafé.",
+      "supportCardCta": "[] ☕ Pâga-nu un kafé",
       "relatedHeading": "Artigus di Mesmu Tipu",
       "viewAllPosts": "Odja tudu artigu",
       "latestHeading": "Kes Ultimu Artigu ki sai",
@@ -281,7 +286,10 @@
     },
     "kontaktu": {
       "pageTitle": "Kontaktu",
-      "pageDescription": "Kontakta Ligadu. Faze perguntas, manda sujiston, ô partilha ku nos."
+      "pageDescription": "Kontakta Ligadu. Faze perguntas, manda sujiston, ô partilha ku nos.",
+      "supportHeading": "[] Apoia Ligadu",
+      "supportBody": "[] Ligadu ta kontinua di grasa pa tudu algen. Si bu gosta di nos trabadju, bu pode apoia-nu na Buy Me a Coffee.",
+      "supportCta": "[] ☕ Apoia-nu"
     },
     "privasidadi": {
       "pageTitle": "Régras di Privasidadi",
@@ -295,6 +303,12 @@
       "pageTitle": "Págin nu inkontra — Ligadu",
       "subheading": "Nu ka atxa kel pagina li",
       "cta": "Bai pa inisiu"
+    },
+    "welcome": {
+      "heading": "[] Obrigadu pa djunta Ligadu!",
+      "body": "[] Gosi bu ta resebe nobu artigu na bu email. Si bu kre apoia nos trabadju, bu pode pâga-nu un kafé.",
+      "cta": "[] ☕ Apoia-nu",
+      "closeAriaLabel": "[] Fitxa"
     }
   },
   "email": {
@@ -302,7 +316,9 @@
       "intro": "Ten un artigu novu na Ligadu:",
       "cta": "Lé más",
       "reason": "Bu ta resebe un avisu kada bês ki ten un artigu novu na site.",
-      "unsubscribe": "Sai di lista di email"
+      "unsubscribe": "Sai di lista di email",
+      "supportText": "[] Bu gosta di Ligadu? Bu pode apoia-nu ku un kafé.",
+      "supportCta": "[] ☕ Apoia-nu"
     }
   }
 }

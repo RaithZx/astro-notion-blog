@@ -16,7 +16,8 @@ import '@fontsource/space-grotesk/600.css'
 import '@fontsource/space-grotesk/700.css'
 import '@fontsource/material-symbols-outlined/400.css'
 import '../styles/globals.css'
-import { PUBLIC_GA_TRACKING_ID, ENABLE_LIGHTBOX, COMING_SOON, PUBLIC_ADSENSE_PUBLISHER_ID } from '../server-constants.ts'
+import { PUBLIC_GA_TRACKING_ID, ENABLE_LIGHTBOX, COMING_SOON, PUBLIC_ADSENSE_PUBLISHER_ID, SUPPORT_URL } from '../server-constants.ts'
+import { isCopyReviewed } from '../lib/ui-copy.ts'
 import { getDatabase, getAllTags } from '../lib/notion/client.ts'
 import { getNavLink, getTagLink, getStaticFilePath, filePath } from '../lib/blog-helpers.ts'
 import '../styles/syntax-coloring.css'
@@ -44,6 +45,15 @@ const app = uiStrings.app
 const { title = app.site.defaultTitle, description = app.site.defaultDescription, path = '/', ogImage = '', fullWidth = false, showCategoryNav = true, structuredData = [], noindex = false, hasMath = false } = Astro.props
 
 const SITE_NAME = 'Ligadu'
+
+// Support placements whose copy the linguist hasn't approved stay hidden.
+const showHeaderSupport = isCopyReviewed(app.layout.headerSupportCta)
+const showWelcomeSupport = isCopyReviewed(
+  app.welcome.heading,
+  app.welcome.body,
+  app.welcome.cta,
+  app.welcome.closeAriaLabel
+)
 
 /** Topic links — Notion tag names must match database (see getAllTags). */
 const navTopicScience = getTagLink('Siênsia')
@@ -224,6 +234,19 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
             <span class="material-symbols-outlined text-2xl leading-none" aria-hidden="true">search</span>
           </button>
 
+          {showHeaderSupport && (
+            <a
+              href={SUPPORT_URL}
+              target="_blank"
+              rel="nofollow noopener noreferrer"
+              class="hidden md:inline-flex items-center px-3.5 py-1.5 rounded-full text-sm font-bold no-underline text-on-surface border-2 border-solid border-[#40DCA5] hover:bg-[#40DCA5] hover:text-black transition-colors"
+              data-umami-event="support_clicked"
+              data-umami-event-placement="header"
+            >
+              {app.layout.headerSupportCta}
+            </a>
+          )}
+
           <button
             id="theme-toggle"
             class="bg-surface-container-high border-0 text-on-surface-variant cursor-pointer w-9 h-9 flex items-center justify-center rounded-full hover:bg-surface-container-highest hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
@@ -360,9 +383,11 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
             <span class="text-sm font-medium text-on-surface">Minha conta</span>
           </div>
           <a
-            href="https://buymeacoffee.com/Ligadu"
+            href={SUPPORT_URL}
             target="_blank"
             rel="nofollow noopener noreferrer"
+            data-umami-event="support_clicked"
+            data-umami-event-placement="mobile_menu"
             class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-sm font-bold no-underline transition-opacity hover:opacity-90"
             style="background-color: #40DCA5; color: #000;"
           >
@@ -417,6 +442,37 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
     <SearchModal />
     
     <BackToTop />
+
+    <!-- One-time thank-you shown right after someone creates an account (see maybeShowWelcomeSupport) -->
+    {showWelcomeSupport && (
+      <div
+        id="ligadu-welcome-support"
+        class="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-sm z-[80] rounded-2xl bg-surface-container-lowest p-5 pr-12 shadow-ambient border border-outline-variant/30"
+        role="status"
+        hidden
+      >
+        <button
+          type="button"
+          class="ligadu-welcome-support-close absolute top-3 right-3 bg-transparent border-0 cursor-pointer p-1 rounded-full text-on-surface-variant hover:text-primary"
+          aria-label={app.welcome.closeAriaLabel}
+        >
+          <span class="material-symbols-outlined text-xl leading-none" aria-hidden="true">close</span>
+        </button>
+        <p class="font-bold font-headline text-on-surface mb-1">{app.welcome.heading}</p>
+        <p class="text-sm text-on-surface-variant mb-4">{app.welcome.body}</p>
+        <a
+          href={SUPPORT_URL}
+          target="_blank"
+          rel="nofollow noopener noreferrer"
+          class="ligadu-welcome-support-cta inline-flex items-center px-4 py-2 rounded-full text-sm font-bold no-underline transition-opacity hover:opacity-90"
+          style="background-color: #40DCA5; color: #000;"
+          data-umami-event="support_clicked"
+          data-umami-event-placement="welcome"
+        >
+          {app.welcome.cta}
+        </a>
+      </div>
+    )}
     
     <!-- Footer -->
     <footer class="bg-surface-container-low w-full mt-20 border-t border-outline-variant/30">
@@ -467,9 +523,11 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
           <div>
             <h4 class="font-bold font-headline mb-4 text-primary">{app.layout.footerSupportHeading}</h4>
             <a
-              href="https://buymeacoffee.com/Ligadu"
+              href={SUPPORT_URL}
               target="_blank"
               rel="nofollow noopener noreferrer"
+              data-umami-event="support_clicked"
+              data-umami-event-placement="footer"
               class="inline-flex items-center gap-2 w-full justify-center px-4 py-3 rounded-full text-sm font-bold no-underline transition-opacity duration-200 hover:opacity-90 active:scale-95"
               style="background-color: #40DCA5; color: #000000;"
             >
@@ -543,9 +601,31 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
             if (!window.Clerk) return;
             syncAuthPanels();
             window.Clerk.addListener(syncAuthPanels);
+            maybeShowWelcomeSupport();
+            window.Clerk.addListener(maybeShowWelcomeSupport);
           });
         }
         setupLigaduAuthChrome();
+
+        // Shows the thank-you note once per browser, only to an account created
+        // in the last 15 minutes, so existing Members never see it.
+        function maybeShowWelcomeSupport() {
+          var note = document.getElementById('ligadu-welcome-support');
+          var user = window.Clerk && window.Clerk.user;
+          if (!note || !note.hidden || !user || !user.createdAt) return;
+          var shownKey = 'ligadu-welcome-support-shown';
+          try {
+            if (localStorage.getItem(shownKey)) return;
+          } catch { return; }
+          if (Date.now() - new Date(user.createdAt).getTime() > 15 * 60 * 1000) return;
+          try { localStorage.setItem(shownKey, '1'); } catch { /* private mode */ }
+          note.hidden = false;
+          note.addEventListener('click', function (e) {
+            var t = e.target;
+            if (!(t instanceof Element)) return;
+            if (t.closest('.ligadu-welcome-support-close, .ligadu-welcome-support-cta')) note.hidden = true;
+          });
+        }
 
         const mobileMenuButton = document.getElementById('mobile-menu-button');
         const mobileCloseButton = document.getElementById('mobile-close-button');

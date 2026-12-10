@@ -2,6 +2,7 @@
 export const prerender = true
 
 import Layout from '../layouts/Layout.astro'
+import SupportCard from '../components/SupportCard.astro'
 import { getDatabase } from '../lib/notion/client.ts'
 import uiStrings from '../locales/ui-strings.json'
 
@@ -73,6 +74,14 @@ const database = await getDatabase()
           </div>
         </div>
       </div>
+
+      <SupportCard
+        class="mt-8"
+        heading={uiStrings.app.kontaktu.supportHeading}
+        body={uiStrings.app.kontaktu.supportBody}
+        cta={uiStrings.app.kontaktu.supportCta}
+        placement="contact"
+      />
     </div>
   </div>
 

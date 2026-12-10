@@ -1,0 +1,41 @@
+---
+import { SUPPORT_URL } from '../server-constants.ts'
+import { isCopyReviewed } from '../lib/ui-copy.ts'
+
+interface Props {
+  heading: string
+  body: string
+  cta: string
+  // Where the card sits, sent with the click to analytics (e.g. article_end).
+  placement: string
+  class?: string
+}
+
+const { heading, body, cta, placement, class: className = '' } = Astro.props
+const show = isCopyReviewed(heading, body, cta)
+---
+
+{show && (
+  <aside
+    class:list={[
+      'rounded-2xl bg-surface-container-low border border-outline-variant/25 p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6',
+      className,
+    ]}
+  >
+    <div class="flex-1 min-w-0">
+      <p class="font-bold font-headline text-lg text-on-surface mb-1">{heading}</p>
+      <p class="text-sm text-on-surface-variant leading-relaxed m-0">{body}</p>
+    </div>
+    <a
+      href={SUPPORT_URL}
+      target="_blank"
+      rel="nofollow noopener noreferrer"
+      class="shrink-0 inline-flex items-center justify-center px-5 py-2.5 rounded-full text-sm font-bold no-underline transition-opacity hover:opacity-90 active:scale-95"
+      style="background-color: #40DCA5; color: #000;"
+      data-umami-event="support_clicked"
+      data-umami-event-placement={placement}
+    >
+      {cta}
+    </a>
+  </aside>
+)}

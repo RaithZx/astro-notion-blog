@@ -1,4 +1,5 @@
 ---
+import uiStrings from '../locales/ui-strings.json'
 import type { Post } from '../lib/interfaces.ts'
 import { getImageFromNotionUrl } from '../lib/image-helpers'
 import ImageWithBlur from './ImageWithBlur.astro'
@@ -33,7 +34,7 @@ if (post.FeaturedImage && post.FeaturedImage.Url) {
   imageModule && (
     <ImageWithBlur
       src={imageModule}
-      alt={post.Title || "Featured image of the post"}
+      alt={post.Title || uiStrings.app.post.featuredImageAlt}
       width={typeof imageModule === 'string' ? undefined : imageModule.width}
       height={typeof imageModule === 'string' ? undefined : imageModule.height}
       loading={loading}

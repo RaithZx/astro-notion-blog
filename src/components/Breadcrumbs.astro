@@ -1,4 +1,6 @@
 ---
+import uiStrings from '../locales/ui-strings.json'
+
 export interface Props {
   items: Array<{ label: string; href?: string }>
 }
@@ -6,7 +8,7 @@ export interface Props {
 const { items } = Astro.props
 ---
 
-<nav class="breadcrumbs" aria-label="Breadcrumb">
+<nav class="breadcrumbs" aria-label={uiStrings.app.post.breadcrumbAriaLabel}>
   <ol class="breadcrumb-list">
     {
       items.map((item, index) => (

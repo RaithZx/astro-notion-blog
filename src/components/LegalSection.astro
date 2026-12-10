@@ -1,0 +1,66 @@
+---
+// Renders one section of a legal page from ui-strings (privasidadi.s1, termus.s2, ...).
+// Section shape: heading, optional intro, nested subsections (objects), itemN
+// bullet points, optional outro. Values may hold <strong>/<em> markup from the
+// linguist's file, so they're set as HTML.
+interface Props {
+  section: Record<string, unknown>
+  // Subsections render as h3 inside their parent section.
+  level?: 2 | 3
+  first?: boolean
+}
+
+const { section, level = 2, first = true } = Astro.props
+
+const text = (key: string) =>
+  typeof section[key] === 'string' ? (section[key] as string) : ''
+const items = Object.entries(section)
+  .filter(([key, value]) => /^item\d+$/.test(key) && typeof value === 'string')
+  .map(([, value]) => value as string)
+const subsections = Object.values(section).filter(
+  (value): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null
+)
+const intro = text('intro')
+const outro = text('outro')
+---
+
+{
+  level === 2 ? (
+    <h2
+      class="text-2xl font-semibold font-headline text-on-surface mb-4"
+      set:html={text('heading')}
+    />
+  ) : (
+    <h3
+      class:list={[
+        'text-xl font-semibold font-headline text-on-surface-variant mb-3',
+        !first && 'mt-6',
+      ]}
+      set:html={text('heading')}
+    />
+  )
+}
+{
+  intro && (
+    <p
+      class:list={['text-on-surface-variant', (items.length > 0 || subsections.length > 0) && 'mb-4']}
+      set:html={intro}
+    />
+  )
+}
+{
+  subsections.map((sub, index) => (
+    <Astro.self section={sub} level={3} first={index === 0} />
+  ))
+}
+{
+  items.length > 0 && (
+    <ul class="list-disc pl-6 space-y-2 text-on-surface-variant">
+      {items.map((item) => (
+        <li set:html={item} />
+      ))}
+    </ul>
+  )
+}
+{outro && <p class="text-on-surface-variant mt-4" set:html={outro} />}

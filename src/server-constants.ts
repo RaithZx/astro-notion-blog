@@ -26,3 +26,5 @@ export const PUBLIC_ADSENSE_PUBLISHER_ID =
   process.env.PUBLIC_ADSENSE_PUBLISHER_ID ||
   'ca-pub-9163164502475706'
 
+// Buy Me a Coffee page, linked from every support button on the site.
+export const SUPPORT_URL = 'https://buymeacoffee.com/Ligadu'

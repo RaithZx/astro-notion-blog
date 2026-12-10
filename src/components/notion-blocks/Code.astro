@@ -1,5 +1,6 @@
 ---
 import Prism from 'prismjs'
+import uiStrings from '../../locales/ui-strings.json'
 import 'prismjs/components/prism-css'
 import 'prismjs/components/prism-diff'
 import 'prismjs/components/prism-docker'
@@ -15,6 +16,8 @@ import 'prismjs/components/prism-typescript'
 import 'prismjs/components/prism-yaml'
 import * as interfaces from '../../lib/interfaces'
 import Caption from './Caption.astro'
+
+const nb = uiStrings.app.notionBlocks
 
 export interface Props {
   block: interfaces.Block
@@ -42,12 +45,13 @@ const grammer =
             <button
               class="copy flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-on-surface-variant bg-transparent border-0 cursor-pointer transition-colors hover:text-primary hover:bg-surface-container-high"
               data-code={code}
+              data-copied-label={nb.codeCopied}
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="copy-icon">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
               </svg>
-              <span class="copy-label">Copy</span>
+              <span class="copy-label">{nb.codeCopy}</span>
             </button>
           </div>
           <pre><code class="text-on-surface" set:html={Prism.highlight(code, grammer, language)} /></pre>
@@ -71,7 +75,7 @@ const grammer =
         const label = button.querySelector('.copy-label')
         if (!label) return
         const originalText = label.textContent
-        label.textContent = 'Copiadu!'
+        label.textContent = button.getAttribute('data-copied-label') || ''
         button.classList.add('text-tertiary')
 
         setTimeout(() => {

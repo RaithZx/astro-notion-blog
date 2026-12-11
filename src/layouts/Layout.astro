@@ -165,6 +165,7 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
       defer
       src="https://stats.ligadu.com/script.js"
       data-website-id="3a333f58-6b50-445d-9ccf-3cec581bc5e9"
+      data-domains="ligadu.com"
       data-do-not-track={isProduction ? "false" : "true"}
     ></script>
     {PUBLIC_ADSENSE_PUBLISHER_ID && (
@@ -795,108 +796,147 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
           return;
         }
         
-        // Get article title if on article page
-        const articleTitle = document.querySelector('article h1')?.textContent?.trim() || null;
-        const isArticlePage = articleTitle !== null;
-        
+        // Article pages carry their slug and the reader's access level on
+        // #article-start: 'full' (signed in), 'preview' (signed out, sees the
+        // sign-in wall) or 'crawler' (bots, not tracked).
+        const articleMeta = document.getElementById('article-start');
+        const articleTitle = articleMeta ? document.querySelector('article h1')?.textContent?.trim() || null : null;
+        const articleSlug = articleMeta?.dataset.articleSlug || null;
+        const articleAccess = articleMeta?.dataset.articleAccess || null;
+        const isArticlePage = articleTitle !== null && articleAccess !== 'crawler';
+        // Sent with every article event; the slug stays stable when a title is edited.
+        const articleProps = { article: articleTitle, slug: articleSlug, access: articleAccess };
+
         // ========================================
         // 1. ARTICLE TRACKING
+        // Funnel per post: article_viewed (everyone) → preview_finished
+        // (signed out, reached the sign-in wall) → gate_cta_clicked, or
+        // article_completed (signed in, reached the end of the article).
         // ========================================
-        
+
         if (isArticlePage) {
+          const isPreview = articleAccess === 'preview';
+
           // Track article view
-          window.umami.track('article_viewed', { 
-            article: articleTitle 
-          });
-          
-          // Scroll depth tracking
+          window.umami.track('article_viewed', articleProps);
+
+          // Scroll depth is measured to the end of what this reader can read:
+          // the sign-in wall for previews, the end of the article otherwise.
           const depthMarkers = { 25: false, 50: false, 75: false, 90: false, 100: false };
           let maxScrollDepth = 0;
           const pageLoadTime = Date.now();
-          
+          const endMarker = document.getElementById(isPreview ? 'content-gate' : 'article-content-end');
+
           function calculateScrollDepth() {
-            const articleEnd = document.getElementById('article-content-end');
-            if (!articleEnd) {
+            if (!endMarker) {
               // Fallback to full page scroll
               const windowHeight = window.innerHeight;
               const documentHeight = document.body.scrollHeight;
               const scrollTop = window.scrollY;
               return Math.min(100, Math.round(((scrollTop + windowHeight) / documentHeight) * 100));
             }
-            
-            const articleRect = articleEnd.getBoundingClientRect();
+
+            const markerRect = endMarker.getBoundingClientRect();
             const viewportHeight = window.innerHeight;
             const scrollY = window.scrollY;
-            const articleHeight = articleRect.top + scrollY;
-            
-            if (articleHeight <= viewportHeight) return 100; // Short article
-            return Math.min(100, Math.max(0, Math.round((scrollY / (articleHeight - viewportHeight)) * 100)));
+            const endOffset = markerRect.top + scrollY;
+
+            if (endOffset <= viewportHeight) return 100; // Short article or preview
+            return Math.min(100, Math.max(0, Math.round((scrollY / (endOffset - viewportHeight)) * 100)));
           }
-          
+
           // Throttled scroll handler for depth tracking
           let scrollTimeout;
           window.addEventListener('scroll', () => {
             if (scrollTimeout) return;
-            
+
             scrollTimeout = setTimeout(() => {
               const currentDepth = calculateScrollDepth();
               maxScrollDepth = Math.max(maxScrollDepth, currentDepth);
-              
+
               // Track milestone depths
               Object.keys(depthMarkers).forEach(depth => {
                 const depthNum = parseInt(depth);
                 if (currentDepth >= depthNum && !depthMarkers[depth]) {
                   depthMarkers[depth] = true;
-                  window.umami.track('article_scroll_depth', { 
-                    depth: `${depth}%`, 
-                    article: articleTitle 
+                  window.umami.track('article_scroll_depth', {
+                    ...articleProps,
+                    depth: `${depth}%`
                   });
-                  
-                  // Track completion at 90%
-                  if (depthNum === 90) {
-                    const timeSpent = Math.round((Date.now() - pageLoadTime) / 1000);
-                    window.umami.track('article_completed', { 
-                      article: articleTitle,
+
+                  const timeSpent = Math.round((Date.now() - pageLoadTime) / 1000);
+                  // A read: a signed-in reader got through 90% of the article
+                  if (!isPreview && depthNum === 90) {
+                    window.umami.track('article_completed', {
+                      ...articleProps,
+                      time_spent: timeSpent
+                    });
+                  }
+                  // A preview reader scrolled down to the sign-in wall
+                  if (isPreview && depthNum === 100) {
+                    window.umami.track('preview_finished', {
+                      ...articleProps,
                       time_spent: timeSpent
                     });
                   }
                 }
               });
-              
+
               scrollTimeout = null;
             }, 200);
           });
-          
-          // Reading time tracking
+
+          // Which posts make readers sign up or sign in from the wall
+          document.querySelectorAll('#content-gate .ligadu-open-sign-up, #content-gate .ligadu-open-sign-in').forEach(button => {
+            button.addEventListener('click', () => {
+              window.umami.track('gate_cta_clicked', {
+                ...articleProps,
+                action: button.classList.contains('ligadu-open-sign-up') ? 'sign_up' : 'sign_in'
+              });
+            });
+          });
+
+          // Reading time: count only the time the tab is visible, and send it
+          // once, the first time the reader leaves (tab hidden, app switched,
+          // page closed). beforeunload rarely fires on mobile; these do.
           let startTime = Date.now();
           let isActive = true;
           let totalActiveTime = 0;
-          
-          // Track active vs idle time
+          let readingTimeSent = false;
+
+          function sendReadingTime() {
+            if (readingTimeSent) return;
+            const totalSeconds = Math.round(totalActiveTime / 1000);
+            // Only track if user spent meaningful time (>5 seconds)
+            if (totalSeconds <= 5) return;
+            readingTimeSent = true;
+            window.umami.track('reading_time', {
+              ...articleProps,
+              seconds: totalSeconds,
+              scroll_depth: maxScrollDepth,
+              completed: isPreview ? false : maxScrollDepth >= 90
+            });
+          }
+
+          function pauseReading() {
+            if (!isActive) return;
+            totalActiveTime += Date.now() - startTime;
+            isActive = false;
+          }
+
           document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
-              totalActiveTime += Date.now() - startTime;
-              isActive = false;
+              pauseReading();
+              sendReadingTime();
             } else {
               startTime = Date.now();
               isActive = true;
             }
           });
-          
-          // Send reading time on page unload
-          window.addEventListener('beforeunload', () => {
-            const finalTime = isActive ? Date.now() - startTime : 0;
-            const totalSeconds = Math.round((totalActiveTime + finalTime) / 1000);
-            
-            // Only track if user spent meaningful time (>5 seconds)
-            if (totalSeconds > 5) {
-              window.umami.track('reading_time', {
-                article: articleTitle,
-                seconds: totalSeconds,
-                scroll_depth: maxScrollDepth,
-                completed: maxScrollDepth >= 90
-              });
-            }
+
+          window.addEventListener('pagehide', () => {
+            pauseReading();
+            sendReadingTime();
           });
         }
         
@@ -911,7 +951,8 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
           link.addEventListener('click', () => {
             window.umami.track('external_link_clicked', {
               url: link.href,
-              article: articleTitle || 'homepage'
+              article: articleTitle || 'homepage',
+              slug: articleSlug
             });
           });
         });
@@ -926,6 +967,7 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
             if (articleTitle) {
               window.umami.track('related_article_clicked', {
                 from: articleTitle,
+                from_slug: articleSlug,
                 to: toArticle
               });
             }
@@ -943,7 +985,8 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
             if (articleTitle) {
               window.umami.track('article_shared', {
                 platform: platform,
-                article: articleTitle
+                article: articleTitle,
+                slug: articleSlug
               });
             }
           });

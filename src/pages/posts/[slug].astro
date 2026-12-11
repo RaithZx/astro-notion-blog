@@ -268,7 +268,12 @@ const breadcrumbSchema = {
     </div>
 
     <!-- Article Header: tag → title → excerpt → metadata row -->
-    <article id="article-start" class="max-w-[44rem] mx-auto mb-10">
+    <article
+      id="article-start"
+      class="max-w-[44rem] mx-auto mb-10"
+      data-article-slug={post.Slug}
+      data-article-access={isSignedIn ? 'full' : isCrawler ? 'crawler' : 'preview'}
+    >
       <div class="flex flex-wrap gap-2 mb-5">
         <PostTags post={post} />
       </div>
@@ -310,6 +315,7 @@ const breadcrumbSchema = {
             <div class="w-px h-24 bg-primary-fixed mx-auto"></div>
             <a
               href="#"
+              data-share-platform="twitter"
               class="share-sidebar-twitter text-on-surface-variant hover:text-primary transition-colors flex justify-center"
               target="_blank"
               rel="noopener noreferrer"
@@ -323,6 +329,7 @@ const breadcrumbSchema = {
             </a>
             <a
               href="#"
+              data-share-platform="facebook"
               class="share-sidebar-facebook text-on-surface-variant hover:text-primary transition-colors flex justify-center"
               target="_blank"
               rel="noopener noreferrer"
@@ -335,6 +342,7 @@ const breadcrumbSchema = {
             </a>
             <a
               href="#"
+              data-share-platform="whatsapp"
               class="share-sidebar-whatsapp text-on-surface-variant hover:text-primary transition-colors flex justify-center"
               target="_blank"
               rel="noopener noreferrer"
@@ -348,6 +356,7 @@ const breadcrumbSchema = {
               </svg>
             </a>
             <button
+              data-share-platform="copy_link"
               class="share-sidebar-copy text-on-surface-variant hover:text-primary transition-colors flex justify-center bg-transparent border-0 cursor-pointer p-0"
               aria-label={uiStrings.app.post.shareCopyLinkAriaLabel}
               data-path={getPostLink(post.Slug)}
@@ -404,7 +413,7 @@ const breadcrumbSchema = {
       )}
     </article>
 
-    <!-- Article end marker for scroll tracking (signed-in only) -->
+    <!-- Article end marker for scroll tracking (signed-in only; previews measure to #content-gate) -->
     {isSignedIn && <div id="article-content-end" style="height: 1px;"></div>}
 
     <!-- Tags + separator -->

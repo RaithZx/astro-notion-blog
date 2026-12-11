@@ -861,7 +861,10 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
                   depthMarkers[depth] = true;
                   window.umami.track('article_scroll_depth', {
                     ...articleProps,
-                    depth: `${depth}%`
+                    depth: `${depth}%`,
+                    // access and depth in one value (e.g. full_75%), so the
+                    // backoffice can count each reader type's funnel per post
+                    stage: `${articleAccess}_${depth}%`
                   });
 
                   const timeSpent = Math.round((Date.now() - pageLoadTime) / 1000);
@@ -913,6 +916,9 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
             window.umami.track('reading_time', {
               ...articleProps,
               seconds: totalSeconds,
+              // Same value under a per-access name, so reading time can be
+              // read per post for signed-in and preview readers separately
+              [isPreview ? 'preview_seconds' : 'full_seconds']: totalSeconds,
               scroll_depth: maxScrollDepth,
               completed: isPreview ? false : maxScrollDepth >= 90
             });

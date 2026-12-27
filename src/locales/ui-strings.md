@@ -328,14 +328,11 @@
 - supportCta: ☕ Apoia-nu
 
 ### kontaktu.faq
-<!-- Frequently asked questions on the Contact page. Each question qN is followed by its answer aN. To add one, add q4 and a4. -->
+<!-- Frequently asked questions on the Contact page. Each question qN is followed by its answer aN. To add one, add q3 and a3. -->
 - q1: N pode da algun sujiston di artigus pa publika?
 - a1: Klaru! Nu gosta di resebe sujistons di artigus pa publika. Manda bus sujeston i nu ta odja si ta da pa publika ô nau.
-- q2: Modi ki N pode resebe artigus i otus informason sobri "Ligadu"?
-<!-- a2: out of date. There is no "Inskreve" button any more: readers now create an account with the "Entra" button at the top of the page. -->
-- a2: Klika na buton "Inskreve" na parti di riba di pájina i poi bu informason di kontaktu. É di grasa!
-- q3: Bu tene algun prublema tékniku ku nos site?
-- a3: Si bu tene algun prublema tékniku, manda nu un email ta splika kal ki é prublema i nu ta resolve-l mas rápidu posível.
+- q2: Bu tene algun prublema tékniku ku nos site?
+- a2: Si bu tene algun prublema tékniku, manda nu un email ta splika kal ki é prublema i nu ta resolve-l mas rápidu posível.
 
 ### privasidadi
 - pageTitle: Régras di Privasidadi

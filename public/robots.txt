@@ -1,7 +1,17 @@
 User-agent: Googlebot
 Allow: /
 
+User-agent: Bingbot
+Allow: /
+
 User-agent: Mediapartners-Google
+Allow: /
+
+# Link previews when articles are shared; these get the preview, not the full text
+User-agent: facebookexternalhit
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: WhatsApp
 Allow: /
 
 User-agent: *

@@ -133,6 +133,11 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content={noindex ? 'noindex' : 'max-image-preview:large'} />
+    {/* Keep Bing from using the text in AI answers or training; pages stay in its search results.
+         The ai-* tags replace noarchive from February 2027; drop noarchive after March 1, 2027. */}
+    <meta name="bingbot" content={noindex ? 'noindex, noarchive' : 'noarchive, max-image-preview:large'} />
+    <meta name="bingbot" content="ai-training:disallow" />
+    <meta name="bingbot" content="ai-grounding:disallow" />
     <meta charset="UTF-8" />
     <meta name="generator" content={Astro.generator} />
     <title>{siteTitle}</title>

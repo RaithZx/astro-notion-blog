@@ -2,6 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-08-20
+**Amended:** 2026-08-21, 2026-12-27 (see Amendments)
 
 ## Context
 
@@ -30,3 +31,10 @@ Every post page now also emits `Article` JSON-LD with `isAccessibleForFree: fals
 - Anonymous User no longer strictly means "gets the preview" — it now means "gets the preview, unless also a Known Crawler." CONTEXT.md updated accordingly.
 - UA-string detection is spoofable: any client can claim to be Googlebot and get a free full article. Accepted risk (see Alternatives).
 - `Article` JSON-LD's `isAccessibleForFree: false` is a general-audience access-policy statement, not a per-request flag — it stays `false` even on the crawler/Member branches where content happens to be unlocked for that specific requester.
+
+## Amendments
+
+The decision to exempt crawlers stands. Which crawlers are exempt has changed, and this section overrides the bot lists above.
+
+- **2026-08-21: Googlebot only.** The original list of about 24 user agents included AI-training bots. The content is high-value, so the gate exemption and `robots.txt` were both narrowed to Googlebot (commit `ecf9184`).
+- **2026-12-27: Googlebot and Bingbot.** Bing is ordinary search and was only caught by the August change because everything except Google was closed. Pages tell Bing not to use the text for AI answers or model training, without leaving its search results: `noarchive` for now, plus the `ai-training:disallow` and `ai-grounding:disallow` tags that [replace it from February 2027](https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/). AI bots stay excluded, both for training and for AI search.

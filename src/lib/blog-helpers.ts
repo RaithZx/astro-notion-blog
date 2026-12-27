@@ -276,16 +276,16 @@ export const isYouTubeURL = (url: URL): boolean => {
 // - https://www.youtube.com/v/0zM3nApSvMg?fs=1&amp;hl=en_US&amp;rel=0
 // - https://www.youtube.com/embed/0zM3nApSvMg?rel=0
 // - https://youtube.com/live/uOLwqWlpKbA
-// Only Google's regular search-indexing crawler gets the full article body
-// instead of the anonymous-visitor preview — keeps the site in Google Search
-// while denying AI-training bots (GPTBot, Google-Extended, CCBot, etc.) and
-// every other crawler full-content access. UA sniffing is spoofable, but this
-// is a soft engagement gate (not a paid paywall), so the tradeoff is
-// acceptable. Social link-preview unfurling (Facebook/Twitter/LinkedIn) is
-// unaffected — those read <head> OG tags, which render unconditionally, not
-// the gated body. See Google's paywalled-content guidance:
+// Only the Google and Bing search-indexing crawlers get the full article body
+// instead of the anonymous-visitor preview: this keeps articles findable in
+// search while AI bots (GPTBot, ClaudeBot, CCBot, etc.) and every other crawler
+// get the preview at most. Bing would also reuse the text for AI answers and
+// training, so Layout.astro sends it opt-out meta tags. Keep this list in step
+// with public/robots.txt. UA sniffing is spoofable, but this is a soft
+// engagement gate (not a paid paywall), so the tradeoff is acceptable. See
+// Google's paywalled-content guidance:
 // https://developers.google.com/search/docs/appearance/structured-data/paywalled-content
-const CRAWLER_USER_AGENT_PATTERNS = ['googlebot']
+const CRAWLER_USER_AGENT_PATTERNS = ['googlebot', 'bingbot']
 
 export const isKnownCrawler = (userAgent: string | null): boolean => {
   if (!userAgent) return false

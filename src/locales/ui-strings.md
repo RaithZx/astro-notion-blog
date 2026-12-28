@@ -243,6 +243,8 @@
 
 ### home
 - popularHeading: Más Populár
+<!-- picksHeading: title of the section with the articles you picked by hand, on the home page. While it starts with [], the live site shows popularHeading instead. -->
+- picksHeading: [] Nos Skodja
 - viewAllPosts: Odja tudu artigu
 - latestHeading: Kes últimu artigu i stória
 - fikaLigaduTitle: Fika Ligadu
@@ -268,8 +270,7 @@
 - latestHeading: Kes Ultimu Artigu ki sai
 - viewAll: Odja tudu
 <!-- breadcrumb*: the "Home › Topic › Article" trail above the article title, also read by search engines. -->
-<!-- Still in English: needs translation. -->
-- breadcrumbHome: Home
+- breadcrumbHome: Inisiu
 <!-- Still in English: needs translation. -->
 - breadcrumbAriaLabel: Breadcrumb
 <!-- featuredImageAlt: description of the article's main image, used only when the article has no title. -->

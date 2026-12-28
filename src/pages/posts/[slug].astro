@@ -9,6 +9,7 @@ import {
   getNavLink,
   getPostLink,
   getTagLink,
+  getDateStr,
   getStaticFilePath,
   filePath,
   isKnownCrawler,
@@ -22,6 +23,7 @@ import RelatedArticles from '../../components/RelatedArticles.astro'
 import LatestPosts from '../../components/LatestPosts.astro'
 import ContentGate from '../../components/ContentGate.astro'
 import AdUnit from '../../components/AdUnit.astro'
+import ShareButtons from '../../components/ShareButtons.astro'
 import SupportCard from '../../components/SupportCard.astro'
 import Breadcrumbs from '../../components/Breadcrumbs.astro'
 import uiStrings from '../../locales/ui-strings.json'
@@ -169,15 +171,6 @@ if (post.FeaturedImage && post.FeaturedImage.Url) {
   ogImage = new URL(filePath(new URL(post.FeaturedImage.Url)), Astro.site).toString()
 }
 
-function formatDateShort(date: string): string {
-  const dt = new Date(date)
-  const months = ['Jan', 'Feb', 'Mar', 'Abr', 'Maiu', 'Jun', 'Jul', 'Ago', 'Set', 'Otu', 'Nov', 'Diz']
-  const day = dt.getDate()
-  const month = months[dt.getMonth()]
-  const year = dt.getFullYear()
-  return `${day} ${month} ${year}`
-}
-
 function estimateReadTime(blockCount: number): number {
   return Math.max(1, Math.ceil((blockCount * 30) / 220))
 }
@@ -290,10 +283,16 @@ const breadcrumbSchema = {
       )}
       <div class="flex items-center gap-3 text-sm text-on-surface-variant border-t border-outline-variant/20 pt-5">
         {post.Date && (
-          <time datetime={post.Date} class="font-medium">{formatDateShort(post.Date)}</time>
+          <time datetime={post.Date} class="font-medium">{getDateStr(post.Date)}</time>
         )}
         {readTime && <span aria-hidden="true">·</span>}
         {readTime && <span>{readTime} {uiStrings.app.post.readingTimeSuffix}</span>}
+        <ShareButtons
+          title={post.Title}
+          path={getPostLink(post.Slug)}
+          variant="compact"
+          class:list={['ml-auto', isSignedIn && 'md:hidden']}
+        />
       </div>
     </article>
 
@@ -416,8 +415,13 @@ const breadcrumbSchema = {
     <!-- Article end marker for scroll tracking (signed-in only; previews measure to #content-gate) -->
     {isSignedIn && <div id="article-content-end" style="height: 1px;"></div>}
 
-    <!-- Tags + separator -->
+    <!-- Share + tags. On computers, Members already have the share rail beside the text. -->
     <div class="max-w-3xl mx-auto mt-10 pt-8 border-t border-outline-variant/25">
+      <ShareButtons
+        title={post.Title}
+        path={getPostLink(post.Slug)}
+        class:list={['mb-6', isSignedIn && 'md:hidden']}
+      />
       <PostTags post={post} />
     </div>
 

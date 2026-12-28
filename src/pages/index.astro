@@ -3,30 +3,27 @@ export const prerender = true
 
 import ImageWithBlur from '../components/ImageWithBlur.astro'
 import PostCard from '../components/PostCard.astro'
-import CategoryPill from '../components/CategoryPill.astro'
 import {
   getAllPosts,
   getRankedPosts,
-  getAllTags,
   getFeaturedPost,
   getTopPosts,
 } from '../lib/notion/client.ts'
 import Layout from '../layouts/Layout.astro'
 import NoContents from '../components/NoContents.astro'
 import AdUnit from '../components/AdUnit.astro'
-import PostFeaturedImage from '../components/PostFeaturedImage.astro'
-import PopularFeaturedCard from '../components/PopularFeaturedCard.astro'
+import PickCard from '../components/PickCard.astro'
 import { getPostLink, getNavLink } from '../lib/blog-helpers.ts'
 import { getImageFromNotionUrl } from '../lib/image-helpers.ts'
 import type { Post } from '../lib/interfaces.ts'
+import { isCopyReviewed } from '../lib/ui-copy.ts'
 import uiStrings from '../locales/ui-strings.json'
 
 const home = uiStrings.app.home
 
-const [allPostsSlice, rankedPosts, tags, featuredPost, topPosts] = await Promise.all([
+const [allPostsSlice, rankedPosts, featuredPost, topPosts] = await Promise.all([
   getAllPosts(),
   getRankedPosts(12),
-  getAllTags(),
   getFeaturedPost(),
   getTopPosts(8),
 ])
@@ -41,22 +38,19 @@ function resolveHeroImage(post: Post | null): string | import('astro').ImageMeta
 
 const heroImage = resolveHeroImage(heroPost)
 
-const popularPool =
-  rankedPosts.length > 0
-    ? rankedPosts
-    : topPosts.length > 0
-      ? topPosts
-      : allPostsSlice
-const popularPosts = popularPool
+// Hand-picked articles. With none picked the section is left out, rather than
+// presenting the latest articles as a choice.
+const picks = (rankedPosts.length > 0 ? rankedPosts : topPosts)
   .filter((p) => !heroPost || p.PageId !== heroPost.PageId)
   .slice(0, 4)
+const picksHeading = isCopyReviewed(home.picksHeading)
+  ? home.picksHeading
+  : home.popularHeading
 
 const LATEST_INITIAL = 8
 
 const latestPosts = allPostsSlice
   .filter((p) => !heroPost || p.PageId !== heroPost.PageId)
-
-const sortedTags = [...tags].sort((a, b) => a.name.localeCompare(b.name, 'kea'))
 ---
 
 <Layout
@@ -119,74 +113,18 @@ const sortedTags = [...tags].sort((a, b) => a.name.localeCompare(b.name, 'kea'))
             </a>
           </div>
 
-          <!-- Mais popular -->
-          {popularPosts.length > 0 && (
-            <section class="pb-4">
-              <div class="flex items-center gap-3 mb-6">
-                <span class="material-symbols-outlined text-tertiary">trending_up</span>
-                <h2 class="font-headline text-xl font-bold text-outline m-0">{home.popularHeading}</h2>
+          <!-- Picks: articles tagged `top` in Notion, chosen by hand -->
+          {picks.length > 0 && (
+            <section class="pt-4 pb-4">
+              <h2 class="font-headline text-xl font-bold text-outline m-0 mb-6">{picksHeading}</h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {picks.map((post) => <PickCard post={post} />)}
               </div>
-              {popularPosts.length >= 3 ? (
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* #1 — featured large card */}
-                  <PopularFeaturedCard post={popularPosts[0]} num={1} />
-
-                  {/* #2–4 — stacked list */}
-                  <div class="flex flex-col justify-start gap-3 self-start w-full">
-                    {popularPosts.slice(1).map((post) => (
-                      <a href={getPostLink(post.Slug)} class="group no-underline text-inherit">
-                        <div class="flex items-center h-28 rounded-xl bg-surface-container-lowest hover:bg-surface-container ring-1 ring-outline-variant/15 transition-colors overflow-hidden">
-                          <div class="relative w-24 h-full shrink-0 bg-surface-container-high self-stretch min-h-[4rem] overflow-hidden">
-                            {post.FeaturedImage?.Url && (
-                              <PostFeaturedImage post={post} loading="lazy" hoverZoom={true} />
-                            )}
-                          </div>
-                          <div class="min-w-0 flex-1 px-3 py-2">
-                            {post.Tags?.[0] && (
-                              <span class="text-tertiary font-bold text-xs uppercase tracking-wide block mb-1">
-                                {post.Tags[0].name}
-                              </span>
-                            )}
-                            <h4 class="font-bold text-sm font-headline text-on-surface leading-snug line-clamp-2 group-hover:text-primary transition-colors m-0">
-                              {post.Title}
-                            </h4>
-                            {post.Excerpt && (
-                              <p class="text-on-surface-variant text-xs leading-snug line-clamp-2 mt-1 m-0">
-                                {post.Excerpt}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              ) : popularPosts.length === 2 ? (
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <PopularFeaturedCard post={popularPosts[0]} num={1} />
-                  <PopularFeaturedCard post={popularPosts[1]} num={2} />
-                </div>
-              ) : (
-                <PopularFeaturedCard post={popularPosts[0]} num={1} />
-              )}
             </section>
           )}
 
           <!-- Mid-feed ad -->
           <AdUnit label="Ad — 728×90" format="horizontal" class="my-6" />
-
-          <!-- Explora pa Kategorias -->
-          {sortedTags.length > 0 && (
-            <div class="relative mb-2">
-              <div class="flex gap-2 overflow-x-auto py-3" data-scroll-fade style="scrollbar-width: none; -ms-overflow-style: none;">
-              {sortedTags.map((tag) => (
-                <CategoryPill name={tag.name} />
-              ))}
-              </div>
-              <div class="scroll-fade-left absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-surface to-transparent pointer-events-none opacity-0 transition-opacity" aria-hidden="true" />
-              <div class="scroll-fade-right absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-surface to-transparent pointer-events-none transition-opacity" aria-hidden="true" />
-            </div>
-          )}
 
           <!-- Kes Ultimu Artigu -->
           {latestPosts.length > 0 && (
@@ -262,9 +200,6 @@ const sortedTags = [...tags].sort((a, b) => a.name.localeCompare(b.name, 'kea'))
 </Layout>
 
 <script>
-  import { initScrollFade } from '../lib/scroll-fade-init'
-  initScrollFade()
-
   const btn = document.getElementById('load-more-btn') as HTMLButtonElement | null
   const icon = document.getElementById('load-more-icon')
   const extras = document.querySelectorAll<HTMLElement>('.latest-extra')

@@ -160,6 +160,21 @@ export const getPageLink = (page: number, tag: string) => {
     : pathJoin(BASE_PATH, `/posts/page/${page.toString()}`)
 }
 
+export const MONTHS_SHORT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Abr',
+  'Maiu',
+  'Jun',
+  'Jul',
+  'Ago',
+  'Set',
+  'Otu',
+  'Nov',
+  'Diz',
+]
+
 export const getDateStr = (date: string) => {
   const dt = new Date(date)
 
@@ -172,10 +187,7 @@ export const getDateStr = (date: string) => {
     }
   }
 
-  const y = dt.getFullYear()
-  const m = ('00' + (dt.getMonth() + 1)).slice(-2)
-  const d = ('00' + dt.getDate()).slice(-2)
-  return y + '-' + m + '-' + d
+  return `${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]} ${dt.getFullYear()}`
 }
 
 export const buildHeadingId = (heading: Heading1 | Heading2 | Heading3) => {

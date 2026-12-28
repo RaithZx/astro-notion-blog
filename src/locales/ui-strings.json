@@ -241,6 +241,7 @@
     },
     "home": {
       "popularHeading": "Más Populár",
+      "picksHeading": "[] Nos Skodja",
       "viewAllPosts": "Odja tudu artigu",
       "latestHeading": "Kes últimu artigu i stória",
       "fikaLigaduTitle": "Fika Ligadu",
@@ -263,7 +264,7 @@
       "viewAllPosts": "Odja tudu artigu",
       "latestHeading": "Kes Ultimu Artigu ki sai",
       "viewAll": "Odja tudu",
-      "breadcrumbHome": "Home",
+      "breadcrumbHome": "Inisiu",
       "breadcrumbAriaLabel": "Breadcrumb",
       "featuredImageAlt": "Featured image of the post"
     },

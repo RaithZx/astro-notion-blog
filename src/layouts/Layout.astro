@@ -233,7 +233,7 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
           </a>
 
           <button
-            class="open-search-modal hidden md:flex bg-transparent border-0 text-on-surface-variant hover:text-primary transition-colors p-1.5 rounded-full focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            class="open-search-modal flex bg-transparent border-0 text-on-surface-variant hover:text-primary transition-colors p-1.5 rounded-full focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             aria-label={app.layout.ariaOpenSearch}
             type="button"
           >
@@ -305,7 +305,7 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
     <!-- Mobile Navigation Drawer — outside <header> to escape backdrop-filter stacking context -->
     <div id="mobile-overlay" class="md:hidden fixed inset-0 bg-black/60 opacity-0 transition-opacity duration-300 pointer-events-none" style="z-index: 9998;"></div>
 
-    <div id="mobile-drawer" class="md:hidden fixed top-0 left-0 w-[85vw] max-w-xs h-full transform -translate-x-full transition-transform duration-300 ease-in-out pointer-events-none flex flex-col bg-surface-container-lowest" style="z-index: 9999; box-shadow: 4px 0 24px rgba(0,0,0,0.12);">
+    <div id="mobile-drawer" class="md:hidden fixed top-0 left-0 w-[85vw] max-w-xs h-full transform -translate-x-full transition-transform duration-300 ease-in-out pointer-events-none flex flex-col bg-surface-container-lowest" style="z-index: 9999;">
 
       <!-- Drawer Header -->
       <div class="flex items-center justify-between px-5 py-4 border-b border-outline-variant/20">
@@ -1265,6 +1265,11 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
   /* Mobile Drawer and Overlay Styles */
   #mobile-drawer {
     z-index: 9999 !important;
+  }
+
+  /* Only while open: when closed it would show as a grey strip on the left edge */
+  #mobile-drawer.translate-x-0 {
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
   }
   
   #mobile-overlay {

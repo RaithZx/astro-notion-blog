@@ -178,12 +178,21 @@ export async function getPostsByTag(
     .slice(0, pageSize)
 }
 
+const RECENT_POSTS = 3
+
 export async function getFeaturedPost(): Promise<Post | null> {
   const allPosts = await getAllPosts()
   const featured = allPosts.find((post) =>
     post.AdminTags.find((tag) => tag.name.toLowerCase() === 'featured')
   )
-  return featured || null
+  if (!featured) return null
+
+  // The backoffice moves the tag when it publishes a post, but a build started
+  // any other way (a merge, for example) can bring a new post in without it. A tag
+  // still on one of the last few posts is that leftover, so the newest post wins.
+  // An older tagged article was chosen by hand and stays.
+  const isLeftover = allPosts.indexOf(featured) < RECENT_POSTS
+  return isLeftover ? allPosts[0] : featured
 }
 
 export async function getTopPosts(pageSize = 4): Promise<Post[]> {

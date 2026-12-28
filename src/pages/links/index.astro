@@ -1,0 +1,117 @@
+---
+// Opened from the link in the Instagram bio. Rendered on request, so a post marked in the
+// backoffice appears without a new build.
+import { Image } from 'astro:assets'
+import Layout from '../../layouts/Layout.astro'
+import { getInstagramLinks } from '../../lib/instagram-links.ts'
+import { getNavLink, getPostLink } from '../../lib/blog-helpers.ts'
+import { getImageFromNotionUrl } from '../../lib/image-helpers.ts'
+import { isCopyReviewed } from '../../lib/ui-copy.ts'
+import type { Post } from '../../lib/interfaces.ts'
+import uiStrings from '../../locales/ui-strings.json'
+
+const { links: t, home, layout, site } = uiStrings.app
+const links = await getInstagramLinks()
+
+function coverImage(post: Post) {
+  const url = post.FeaturedImage?.Url
+  if (!url) return null
+  if (import.meta.env.DEV) return url
+  const image = getImageFromNotionUrl(new URL(url))
+  // Notion's own links expire in an hour, and the articles are read only once.
+  return image ?? (url.includes('X-Amz-Signature=') ? null : url)
+}
+
+const items = links.map(({ post, imageVersion }) => ({
+  post,
+  instagramImage:
+    imageVersion &&
+    `${getNavLink(`/links/image/${post.PageId}`)}?v=${imageVersion}`,
+  cover: coverImage(post),
+}))
+
+// Enough to fill the first screen of a phone
+const EAGER_IMAGES = 4
+const loading = (i: number) => (i < EAGER_IMAGES ? 'eager' : 'lazy')
+---
+
+<Layout
+  title={layout.brandName}
+  description={site.defaultDescription}
+  path="/links"
+  ogImage=""
+  fullWidth
+  showCategoryNav={false}
+  noindex
+>
+  <div slot="main" class="max-w-3xl mx-auto">
+    <div class="text-center mb-6">
+      <h1 class="text-2xl font-bold font-headline text-on-surface m-0">
+        <a
+          href="https://www.instagram.com/ligadu.cv/"
+          class="text-inherit no-underline hover:text-primary transition-colors"
+          >@ligadu.cv</a
+        >
+      </h1>
+      {
+        isCopyReviewed(t.intro) && (
+          <p class="text-on-surface-variant mt-2 mb-0">{t.intro}</p>
+        )
+      }
+    </div>
+
+    <ul
+      class="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-5 sm:gap-x-5 sm:gap-y-7 list-none m-0 p-0"
+    >
+      {
+        items.map(({ post, instagramImage, cover }, i) => (
+          <li class="m-0 p-0">
+            <a
+              href={getPostLink(post.Slug)}
+              class="group block no-underline text-inherit rounded-xl focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4"
+              data-umami-event="instagram_link_clicked"
+              data-umami-event-slug={post.Slug}
+            >
+              <div class="aspect-[4/5] rounded-xl overflow-hidden bg-surface-container-high">
+                {instagramImage || typeof cover === 'string' ? (
+                  <img
+                    src={instagramImage || (cover as string)}
+                    alt=""
+                    width="540"
+                    height="675"
+                    loading={loading(i)}
+                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                ) : (
+                  cover && (
+                    <Image
+                      src={cover}
+                      alt=""
+                      width={540}
+                      height={675}
+                      fit="cover"
+                      layout="none"
+                      loading={loading(i)}
+                      class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  )
+                )}
+              </div>
+              <h2 class="text-sm sm:text-base font-semibold font-headline leading-snug text-on-surface group-hover:text-primary transition-colors line-clamp-3 mt-2 mb-0">
+                {post.Title}
+              </h2>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="text-center mt-10">
+      <a
+        href={getNavLink('/posts/page/1')}
+        class="ds-btn-primary inline-block px-6 py-3 no-underline"
+        >{home.viewAllPosts}</a
+      >
+    </div>
+  </div>
+</Layout>

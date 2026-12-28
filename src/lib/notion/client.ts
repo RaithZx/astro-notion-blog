@@ -16,6 +16,7 @@ import type * as requestParams from './request-params'
 import type {
   Database,
   Post,
+  InstagramPost,
   Block,
   Paragraph,
   Heading1,
@@ -134,6 +135,30 @@ export async function getAllPosts(): Promise<Post[]> {
     .filter((pageObject) => _validPageObject(pageObject))
     .map((pageObject) => _buildPost(pageObject))
   return postsCache
+}
+
+// Articles posted on Instagram, newest post first. The backoffice fills in both
+// properties. Not cached here: unlike the articles, these change without a new build.
+export async function getInstagramPosts(
+  pageSize = 24
+): Promise<InstagramPost[]> {
+  const params: requestParams.QueryDatabase = {
+    database_id: DATABASE_ID,
+    filter: { property: 'InstagramAt', date: { is_not_empty: true } },
+    sorts: [{ property: 'InstagramAt', direction: 'descending' }],
+    page_size: pageSize,
+  }
+  const res = (await client.databases.query(
+    params as any // eslint-disable-line @typescript-eslint/no-explicit-any
+  )) as responses.QueryDatabaseResponse
+
+  return res.results.map((page) => {
+    const image = page.properties.InstagramImage?.files?.[0]
+    return {
+      PageId: page.id,
+      ImageUrl: image?.file?.url ?? image?.external?.url ?? null,
+    }
+  })
 }
 
 export async function getPosts(pageSize = 10): Promise<Post[]> {

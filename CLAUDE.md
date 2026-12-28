@@ -42,6 +42,7 @@ src/
 │   ├── posts/page/[page].astro  # Paginated post list
 │   ├── posts/tag/[tag].astro    # Tag filter (first page)
 │   ├── posts/tag/[tag]/page/[page].astro
+│   ├── links/                   # Link in the Instagram bio: /links and its images
 │   ├── feed.ts                  # RSS endpoint
 │   ├── search-index.json.ts     # Full-text search index (JSON)
 │   └── *.astro                  # Static info pages (kontaktu, privasidadi, termus)
@@ -124,6 +125,11 @@ Optional platform env for canonical `site` URL in `astro.config.mjs` (if unset, 
 ### Search
 - `/search-index.json` endpoint extracts full block text via `text-helpers.ts` at build time
 - Client-side search in `SearchModal.astro`
+
+### Link in bio (`/links`)
+- The address in the Instagram bio. Rendered on request: posts with `InstagramAt`, newest first, then the latest articles, 24 in all
+- `ligadu-backoffice` writes `InstagramAt` and `InstagramImage` (the post's first image) in Notion. Without that image, or without those properties, the page shows the article's cover
+- `src/lib/instagram-links.ts` reads Notion again every 5 minutes and shrinks the images for `/links/image/[id]`
 
 ### Caching Strategy
 - `npm run cache:fetch` populates `tmp/*.json` with Notion block trees

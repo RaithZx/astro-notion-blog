@@ -253,6 +253,10 @@
 - loadMorePosts: Odja más artigu
 - showLessPosts: Odja ménus
 
+<!-- links: ligadu.com/links, the page opened from the link in the Instagram bio. intro: one short line under the logo telling people to tap the image they saw on Instagram to read its article. -->
+### links
+- intro: [] Toka na imajen pa lê artigu
+
 ### post
 - readingTimeSuffix: min de leitura
 - shareTwitterAriaLabel: Partilha na Twitter

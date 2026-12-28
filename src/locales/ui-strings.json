@@ -250,6 +250,9 @@
       "loadMorePosts": "Odja más artigu",
       "showLessPosts": "Odja ménus"
     },
+    "links": {
+      "intro": "[] Toka na imajen pa lê artigu"
+    },
     "post": {
       "readingTimeSuffix": "min de leitura",
       "shareTwitterAriaLabel": "Partilha na Twitter",

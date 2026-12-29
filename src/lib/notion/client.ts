@@ -156,6 +156,7 @@ export async function getInstagramPosts(
     const image = page.properties.InstagramImage?.files?.[0]
     return {
       PageId: page.id,
+      PostedAt: page.properties.InstagramAt.date?.start ?? '',
       ImageUrl: image?.file?.url ?? image?.external?.url ?? null,
     }
   })

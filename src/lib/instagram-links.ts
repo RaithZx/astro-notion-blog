@@ -52,24 +52,40 @@ function imageVersion(url: string): string {
   return new URL(url).pathname.split('/').slice(-2)[0].slice(0, 8)
 }
 
-// What was posted on Instagram, newest first, and then the newest articles, so that
-// something posted but not marked yet can still be found.
+// The day something happened in Cape Verde, as YYYY-MM-DD. Notion dates without a time
+// are already a day.
+function day(date: string): string {
+  if (date.length <= 10) return date
+  return new Date(date).toLocaleDateString('en-CA', {
+    timeZone: 'Atlantic/Cape_Verde',
+  })
+}
+
+// The newest article always comes first, posted on Instagram or not. The others go by the
+// last day something happened to them: the article came out, or it was posted on Instagram.
+// So an old article posted today is near the top. On the same day, the newer article wins.
 export async function getInstagramLinks(): Promise<InstagramLink[]> {
   const [allPosts, posted] = await Promise.all([
     getAllPosts(),
     readInstagramPosts(),
   ])
-  // An article that isn't on the site yet would open a 404.
-  const links = posted.flatMap(({ PageId, ImageUrl }) => {
-    const post = allPosts.find((p) => p.PageId === PageId)
-    return post
-      ? [{ post, imageVersion: ImageUrl && imageVersion(ImageUrl) }]
-      : []
+  // Only articles that are on the site: any other would open a 404.
+  const links = allPosts.map((post) => {
+    const instagram = posted.find((p) => p.PageId === post.PageId)
+    const days = [day(post.Date), day(instagram?.PostedAt ?? '')]
+    return {
+      post,
+      imageVersion: instagram?.ImageUrl
+        ? imageVersion(instagram.ImageUrl)
+        : null,
+      lastDay: days.sort()[1],
+    }
   })
-  const others = allPosts
-    .filter((post) => !links.some((link) => link.post.PageId === post.PageId))
-    .map((post) => ({ post, imageVersion: null }))
-  return [...links, ...others].slice(0, MAX_LINKS)
+  // allPosts is newest first, and sorting keeps that order for equal days.
+  const [newest, ...others] = links
+  if (!newest) return []
+  others.sort((a, b) => b.lastDay.localeCompare(a.lastDay))
+  return [newest, ...others].slice(0, MAX_LINKS)
 }
 
 const images = new Map<string, Promise<Buffer>>()

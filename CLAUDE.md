@@ -127,7 +127,7 @@ Optional platform env for canonical `site` URL in `astro.config.mjs` (if unset, 
 - Client-side search in `SearchModal.astro`
 
 ### Link in bio (`/links`)
-- The address in the Instagram bio. Rendered on request: posts with `InstagramAt`, newest first, then the latest articles, 24 in all
+- The address in the Instagram bio. Rendered on request, 24 articles: the newest one first, then the others by the last day they came out or were posted on Instagram (`InstagramAt`)
 - `ligadu-backoffice` writes `InstagramAt` and `InstagramImage` (the post's first image) in Notion. Without that image, or without those properties, the page shows the article's cover
 - `src/lib/instagram-links.ts` reads Notion again every 5 minutes and shrinks the images for `/links/image/[id]`
 

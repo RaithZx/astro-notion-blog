@@ -21,6 +21,7 @@ export interface Post {
 
 export interface InstagramPost {
   PageId: string
+  PostedAt: string
   // First image of the Instagram post. Notion signs it, so it expires within an hour.
   ImageUrl: string | null
 }

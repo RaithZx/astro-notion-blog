@@ -1,0 +1,99 @@
+---
+/** Daily news in a row that scrolls sideways, newest first. */
+import { Image } from 'astro:assets'
+import type { Post } from '../../lib/interfaces.ts'
+import { getPostLink, getTagLink } from '../../lib/blog-helpers.ts'
+import { splitDailyNews } from '../../lib/home-sections.ts'
+import { getImageFromNotionUrl } from '../../lib/image-helpers.ts'
+import uiStrings from '../../locales/ui-strings.json'
+
+export interface Props {
+  posts: Post[]
+}
+
+const { home, pagination } = uiStrings.app
+const newsLink = getTagLink('Notísias')
+
+const items = Astro.props.posts.map((post) => {
+  const url = post.FeaturedImage?.Url
+  const image =
+    url && !import.meta.env.DEV ? getImageFromNotionUrl(new URL(url)) : null
+  return { post, image: image || url, ...splitDailyNews(post) }
+})
+---
+
+<section class="hm-news" aria-labelledby="home-news">
+  <div class="hm-heading">
+    <h2 id="home-news"><a href={newsLink}>{home.newsHeading}</a></h2>
+    <div class="hm-arrows">
+      <button type="button" data-news-step="-1" aria-label={pagination.previous}>
+        <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+      </button>
+      <button type="button" data-news-step="1" aria-label={pagination.next}>
+        <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+      </button>
+    </div>
+  </div>
+  <ul class="hm-scroller" id="home-news-list" tabindex="0" aria-labelledby="home-news">
+    {
+      items.map(({ post, image, day, headline, rest }) => (
+        <li>
+          <a href={getPostLink(post.Slug)} class="hm-card hm-news-card">
+            <span class="hm-photo">
+              {image &&
+                (typeof image === 'string' ? (
+                  <img src={image} alt="" loading="lazy" />
+                ) : (
+                  <Image
+                    src={image}
+                    alt=""
+                    widths={[360, 640, 828].filter((w) => w <= image.width)}
+                    sizes="292px"
+                    loading="lazy"
+                  />
+                ))}
+            </span>
+            <span class="hm-text">
+              <span class="hm-day">{day}</span>
+              <h3 class="hm-title">{headline}</h3>
+              {rest && <span class="hm-excerpt">{rest}</span>}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+    <li class="hm-news-more">
+      <a href={newsLink}>
+        {home.viewAllPosts}
+        <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+      </a>
+    </li>
+  </ul>
+</section>
+
+<script>
+  const list = document.getElementById('home-news-list')
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-news-step]')
+
+  if (list) {
+    const update = () => {
+      const atEnd = list.scrollLeft + list.clientWidth > list.scrollWidth - 8
+      buttons.forEach((button) => {
+        button.disabled =
+          button.dataset.newsStep === '1' ? atEnd : list.scrollLeft < 8
+      })
+    }
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+        list.scrollBy({
+          left: Number(button.dataset.newsStep) * list.clientWidth * 0.8,
+          behavior: still ? 'auto' : 'smooth',
+        })
+      })
+    })
+    list.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    update()
+  }
+</script>

@@ -242,16 +242,15 @@
 - title: Volta pa riba
 
 ### home
+<!-- popularHeading: title of the section with the articles marked for it in the backoffice, on the home page. -->
 - popularHeading: Más Populár
-<!-- picksHeading: title of the section with the articles you picked by hand, on the home page. While it starts with [], the live site shows popularHeading instead. -->
-- picksHeading: [] Nos Skodja
+<!-- newsHeading: title of the row of daily news, on the home page. -->
+- newsHeading: Notísias di Mundu
 - viewAllPosts: Odja tudu artigu
 - latestHeading: Kes últimu artigu i stória
 - fikaLigaduTitle: Fika Ligadu
 - fikaLigaduBlurb: Artigus di siênsia, tekinolojia i saúdi.
 - fikaLigaduCta: Entra
-- loadMorePosts: Odja más artigu
-- showLessPosts: Odja ménus
 
 <!-- links: ligadu.com/links, the page opened from the link in the Instagram bio. intro: one short line under the logo telling people to tap the image they saw on Instagram to read its article. -->
 ### links

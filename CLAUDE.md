@@ -37,7 +37,7 @@ src/
 ├── server-constants.ts          # All env vars and config constants
 ├── layouts/Layout.astro         # Single global layout (SEO, nav, analytics, newsletter, search)
 ├── pages/
-│   ├── index.astro              # Home: featured + top + latest posts
+│   ├── index.astro              # Home: main article, daily news row, picks, topic sections
 │   ├── posts/[slug].astro       # Single post (getStaticPaths from Notion)
 │   ├── posts/page/[page].astro  # Paginated post list
 │   ├── posts/tag/[tag].astro    # Tag filter (first page)
@@ -49,6 +49,7 @@ src/
 ├── components/
 │   ├── notion-blocks/           # One component per Notion block type
 │   │   └── annotations/        # Rich text annotation renderers
+│   ├── home/                    # Home page: StoryCard, NewsStrip, SectionHeading (styles/home.css)
 │   ├── ui/                      # React shadcn-style components (button, card, aurora)
 │   ├── PostBody.astro           # Wraps NotionBlocks
 │   ├── NotionBlocks.astro       # Block dispatcher (normalizes lists, prefetches embeds)
@@ -125,6 +126,12 @@ Optional platform env for canonical `site` URL in `astro.config.mjs` (if unset, 
 ### Search
 - `/search-index.json` endpoint extracts full block text via `text-helpers.ts` at build time
 - Client-side search in `SearchModal.astro`
+
+### Home page
+- `src/lib/home-sections.ts` picks the articles. Daily news (titles starting with `Notísias di Mundu:`) only appears in its own row, never as the main article; `ligadu-backoffice` has the same rule in `lib/scheduler.ts`
+- Main article: the one with the `featured` tag, or else the newest that isn't daily news
+- "Más Populár": up to 3 articles with the `top` tag (or `Rank`)
+- Each topic shows its newest article first, then others that change every day (with each build). No article appears twice
 
 ### Link in bio (`/links`)
 - The address in the Instagram bio. Rendered on request, 24 articles: the newest one first, then the others by the last day they came out or were posted on Instagram (`InstagramAt`)

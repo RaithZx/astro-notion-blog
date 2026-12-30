@@ -74,13 +74,13 @@ const columns = ['Saúdi', 'Siênsias Sosial', 'Tekinolojia'].flatMap(
       heroPost ? (
         <>
           <div class:list={['hm-wrap hm-lead', picks.length === 0 && 'hm-lead-alone']}>
-            <div class="hm-lead-hero">
+            <div class="hm-lead-hero" data-home-section="featured">
               <StoryCard post={heroPost} variant="hero" showTopic />
             </div>
             {news.length > 0 && <NewsStrip posts={news} />}
             {/* Articles tagged `top` in Notion, chosen by hand */}
             {picks.length > 0 && (
-              <section class="hm-picks" aria-labelledby="home-picks">
+              <section class="hm-picks" data-home-section="popular" aria-labelledby="home-picks">
                 <div class="hm-heading">
                   <h2 id="home-picks">{home.popularHeading}</h2>
                 </div>
@@ -98,7 +98,7 @@ const columns = ['Saúdi', 'Siênsias Sosial', 'Tekinolojia'].flatMap(
           </div>
 
           {science && (
-            <section class="hm-wrap hm-section">
+            <section class="hm-wrap hm-section" data-home-section={science.name}>
               <SectionHeading topic={science.name} />
               <div class="hm-split">
                 <StoryCard post={science.posts[0]} variant="large" />
@@ -112,7 +112,7 @@ const columns = ['Saúdi', 'Siênsias Sosial', 'Tekinolojia'].flatMap(
           )}
 
           {history && (
-            <section class="hm-section hm-band-navy">
+            <section class="hm-section hm-band-navy" data-home-section={history.name}>
               <div class="hm-wrap">
                 <SectionHeading topic={history.name} />
                 <div class="hm-three">
@@ -125,7 +125,7 @@ const columns = ['Saúdi', 'Siênsias Sosial', 'Tekinolojia'].flatMap(
           )}
 
           {nature && (
-            <section class="hm-wrap hm-section">
+            <section class="hm-wrap hm-section" data-home-section={nature.name}>
               <SectionHeading topic={nature.name} />
               <div class="hm-mosaic">
                 {nature.posts.map((post) => (
@@ -138,7 +138,7 @@ const columns = ['Saúdi', 'Siênsias Sosial', 'Tekinolojia'].flatMap(
           {columns.length > 0 && (
             <div class="hm-wrap hm-section hm-columns">
               {columns.map(({ name, posts }) => (
-                <section>
+                <section data-home-section={name}>
                   <SectionHeading topic={name} />
                   <div class="hm-rows">
                     {posts.map((post, i) => (
@@ -151,7 +151,7 @@ const columns = ['Saúdi', 'Siênsias Sosial', 'Tekinolojia'].flatMap(
           )}
 
           {stories && (
-            <section class="hm-section hm-band-soft">
+            <section class="hm-section hm-band-soft" data-home-section={stories.name}>
               <div class="hm-wrap">
                 <SectionHeading topic={stories.name} />
                 <ul class="hm-scroller hm-covers" tabindex="0" aria-label={stories.name}>
@@ -166,7 +166,11 @@ const columns = ['Saúdi', 'Siênsias Sosial', 'Tekinolojia'].flatMap(
           )}
 
           <!-- Fika Ligadu band -->
-          <section class="hm-wrap hm-section ligadu-auth-when-signed-out">
+          <section
+            class="hm-wrap hm-section ligadu-auth-when-signed-out"
+            data-home-section="join"
+            data-auth-placement="home_band"
+          >
             <div class="relative overflow-hidden rounded-2xl" style="background: linear-gradient(135deg, #0f2a5c 0%, #1a3f82 55%, #0e2560 100%);">
               {/* Grid texture */}
               <div class="absolute inset-0 opacity-[0.07]" style="background-image: repeating-linear-gradient(0deg, white 0, white 1px, transparent 1px, transparent 40px), repeating-linear-gradient(90deg, white 0, white 1px, transparent 1px, transparent 40px);" />
@@ -198,3 +202,10 @@ const columns = ['Saúdi', 'Siênsias Sosial', 'Tekinolojia'].flatMap(
     }
   </div>
 </Layout>
+
+<script>
+  import { initHomeTracking } from '../lib/home-tracking'
+
+  // By then Umami, a deferred script, has loaded
+  document.addEventListener('DOMContentLoaded', initHomeTracking)
+</script>

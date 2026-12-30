@@ -241,14 +241,12 @@
     },
     "home": {
       "popularHeading": "Más Populár",
-      "picksHeading": "[] Nos Skodja",
+      "newsHeading": "Notísias di Mundu",
       "viewAllPosts": "Odja tudu artigu",
       "latestHeading": "Kes últimu artigu i stória",
       "fikaLigaduTitle": "Fika Ligadu",
       "fikaLigaduBlurb": "Artigus di siênsia, tekinolojia i saúdi.",
-      "fikaLigaduCta": "Entra",
-      "loadMorePosts": "Odja más artigu",
-      "showLessPosts": "Odja ménus"
+      "fikaLigaduCta": "Entra"
     },
     "links": {
       "intro": "[] Toka na imajen pa lê artigu"

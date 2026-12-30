@@ -1,0 +1,19 @@
+---
+import { getTagLink } from '../../lib/blog-helpers.ts'
+import uiStrings from '../../locales/ui-strings.json'
+
+export interface Props {
+  topic: string
+}
+
+const { topic } = Astro.props
+const href = getTagLink(topic)
+---
+
+<div class="hm-heading">
+  <h2><a href={href}>{topic}</a></h2>
+  <a href={href} class="hm-all" aria-label={`${uiStrings.app.home.viewAllPosts}: ${topic}`}>
+    <span>{uiStrings.app.home.viewAllPosts}</span>
+    <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+  </a>
+</div>

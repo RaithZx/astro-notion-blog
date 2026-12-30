@@ -1,0 +1,67 @@
+---
+/** One article on the home page. The look of each variant is in styles/home.css. */
+import { Image } from 'astro:assets'
+import type { Post } from '../../lib/interfaces.ts'
+import { getDateStr, getPostLink } from '../../lib/blog-helpers.ts'
+import { getImageFromNotionUrl } from '../../lib/image-helpers.ts'
+
+export interface Props {
+  post: Post
+  variant: 'hero' | 'row' | 'large' | 'column' | 'overlay' | 'cover'
+  showTopic?: boolean
+}
+
+const { post, variant, showTopic = false } = Astro.props
+
+const image = (() => {
+  if (!post.FeaturedImage?.Url) return null
+  if (import.meta.env.DEV) return post.FeaturedImage.Url
+  return (
+    getImageFromNotionUrl(new URL(post.FeaturedImage.Url)) ||
+    post.FeaturedImage.Url
+  )
+})()
+
+const isHero = variant === 'hero'
+const loading = isHero ? 'eager' : 'lazy'
+const fetchpriority = isHero ? 'high' : 'auto'
+const Title = isHero ? 'h1' : 'h3'
+
+// How wide each image is on screen, so phones don't download large files.
+// Covers are cropped to a tall shape and need more than their own width.
+const SIZES = {
+  hero: '(min-width: 1000px) 820px, 100vw',
+  row: '(min-width: 700px) 340px, 175px',
+  large: '(min-width: 700px) 680px, 100vw',
+  column: '(min-width: 700px) 400px, 100vw',
+  overlay: '(min-width: 700px) 760px, 100vw',
+  cover: '560px',
+}
+const topic = showTopic ? post.Tags?.[0]?.name : null
+---
+
+<a href={getPostLink(post.Slug)} class:list={['hm-card', `hm-${variant}`]}>
+  <span class="hm-photo">
+    {
+      image &&
+        (typeof image === 'string' ? (
+          <img src={image} alt="" loading={loading} fetchpriority={fetchpriority} />
+        ) : (
+          <Image
+            src={image}
+            alt=""
+            widths={[240, 360, 640, 828, 1080, 1200].filter((w) => w <= image.width)}
+            sizes={SIZES[variant]}
+            loading={loading}
+            fetchpriority={fetchpriority}
+          />
+        ))
+    }
+  </span>
+  <span class="hm-text">
+    {topic && <span class="hm-topic">{topic}</span>}
+    <Title class="hm-title">{post.Title}</Title>
+    {post.Excerpt && <span class="hm-excerpt">{post.Excerpt}</span>}
+    {post.Date && <span class="hm-date">{getDateStr(post.Date)}</span>}
+  </span>
+</a>

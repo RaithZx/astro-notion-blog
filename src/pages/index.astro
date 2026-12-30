@@ -1,8 +1,6 @@
 ---
 export const prerender = true
 
-import ImageWithBlur from '../components/ImageWithBlur.astro'
-import PostCard from '../components/PostCard.astro'
 import {
   getAllPosts,
   getRankedPosts,
@@ -12,45 +10,55 @@ import {
 import Layout from '../layouts/Layout.astro'
 import NoContents from '../components/NoContents.astro'
 import AdUnit from '../components/AdUnit.astro'
-import PickCard from '../components/PickCard.astro'
-import { getPostLink, getNavLink } from '../lib/blog-helpers.ts'
-import { getImageFromNotionUrl } from '../lib/image-helpers.ts'
-import type { Post } from '../lib/interfaces.ts'
-import { isCopyReviewed } from '../lib/ui-copy.ts'
+import NewsStrip from '../components/home/NewsStrip.astro'
+import SectionHeading from '../components/home/SectionHeading.astro'
+import StoryCard from '../components/home/StoryCard.astro'
+import { buildTopicSections, isDailyNews } from '../lib/home-sections.ts'
 import uiStrings from '../locales/ui-strings.json'
+import '../styles/home.css'
 
 const home = uiStrings.app.home
+const NEWS_DAYS = 7
+const PICKS = 3
 
-const [allPostsSlice, rankedPosts, featuredPost, topPosts] = await Promise.all([
+const [allPosts, rankedPosts, featuredPost, topPosts] = await Promise.all([
   getAllPosts(),
   getRankedPosts(12),
   getFeaturedPost(),
   getTopPosts(8),
 ])
 
-const heroPost = featuredPost ?? allPostsSlice[0] ?? null
-
-function resolveHeroImage(post: Post | null): string | import('astro').ImageMetadata | null {
-  if (!post?.FeaturedImage?.Url) return null
-  if (import.meta.env.DEV) return post.FeaturedImage.Url
-  return getImageFromNotionUrl(new URL(post.FeaturedImage.Url)) || post.FeaturedImage.Url
-}
-
-const heroImage = resolveHeroImage(heroPost)
+const news = allPosts.filter(isDailyNews).slice(0, NEWS_DAYS)
+const heroPost =
+  featuredPost ?? allPosts.find((p) => !isDailyNews(p)) ?? allPosts[0] ?? null
 
 // Hand-picked articles. With none picked the section is left out, rather than
 // presenting the latest articles as a choice.
 const picks = (rankedPosts.length > 0 ? rankedPosts : topPosts)
-  .filter((p) => !heroPost || p.PageId !== heroPost.PageId)
-  .slice(0, 4)
-const picksHeading = isCopyReviewed(home.picksHeading)
-  ? home.picksHeading
-  : home.popularHeading
+  .filter((p) => p.PageId !== heroPost?.PageId && !isDailyNews(p))
+  .slice(0, PICKS)
 
-const LATEST_INITIAL = 8
-
-const latestPosts = allPostsSlice
-  .filter((p) => !heroPost || p.PageId !== heroPost.PageId)
+const sections = buildTopicSections(
+  allPosts,
+  [
+    { name: 'Siênsia', count: 4 },
+    { name: 'Stória di Mundu', count: 3 },
+    { name: 'Naturéza', count: 3 },
+    { name: 'Saúdi', count: 3 },
+    { name: 'Siênsias Sosial', count: 3 },
+    { name: 'Tekinolojia', count: 3 },
+    { name: 'Stórias', count: 6 },
+  ],
+  heroPost ? [heroPost, ...picks] : picks
+)
+const topic = (name: string) => sections.find((s) => s.name === name)
+const science = topic('Siênsia')
+const history = topic('Stória di Mundu')
+const nature = topic('Naturéza')
+const stories = topic('Stórias')
+const columns = ['Saúdi', 'Siênsias Sosial', 'Tekinolojia'].flatMap(
+  (name) => topic(name) ?? []
+)
 ---
 
 <Layout
@@ -59,114 +67,106 @@ const latestPosts = allPostsSlice
   path="/"
   ogImage=""
   fullWidth={true}
+  edgeToEdge={true}
 >
-  <div slot="main" class="w-full pb-16">
+  <div slot="main" class="hm">
     {
-      !heroPost && allPostsSlice.length === 0 ? (
-        <NoContents />
-      ) : heroPost ? (
+      heroPost ? (
         <>
-          <!-- Hero -->
-          <div class="py-4 md:py-8">
-            <a href={getPostLink(heroPost.Slug)} class="block group no-underline">
-              <div class="rounded-xl overflow-hidden relative aspect-[4/3] sm:aspect-video bg-surface-container-high transition-shadow duration-300 group-hover:shadow-ambient">
-                {heroImage ? (
-                  <div class="absolute inset-0 group-hover:scale-105 transition-transform duration-700">
-                    <ImageWithBlur
-                      src={heroImage}
-                      alt={heroPost.Title}
-                      width={typeof heroImage === 'string' ? undefined : heroImage.width}
-                      height={typeof heroImage === 'string' ? undefined : heroImage.height}
-                      loading="eager"
-                      fill
-                      class="w-full h-full object-cover"
-                    />
-                  </div>
-                ) : (
-                  <div class="absolute inset-0 bg-gradient-to-br from-primary/20 via-surface-container to-tertiary/15 flex items-center justify-center text-on-surface-variant">
-                    <span class="material-symbols-outlined text-5xl opacity-20">article</span>
-                  </div>
-                )}
-                {/* Gradient overlay — strong at bottom for text legibility */}
-                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent pointer-events-none" />
-                {/* Text anchored to bottom */}
-                <div class="absolute bottom-0 left-0 right-0 px-6 pb-7 pt-16 md:px-10 md:pb-9">
-                  {heroPost.Tags && heroPost.Tags.length > 0 && (
-                    <div class="flex flex-wrap gap-3 mb-3">
-                      {heroPost.Tags.slice(0, 3).map((tag) => (
-                        <span class="text-tertiary-fixed font-bold text-[10px] uppercase tracking-widest">
-                          {tag.name}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  <h1 class="font-headline text-2xl md:text-4xl lg:text-5xl font-bold leading-tight mb-3 text-white drop-shadow-sm">
-                    {heroPost.Title}
-                  </h1>
-                  {heroPost.Excerpt && (
-                    <p class="text-sm md:text-base text-white/75 max-w-2xl leading-relaxed m-0 line-clamp-2">
-                      {heroPost.Excerpt}
-                    </p>
-                  )}
+          <div class:list={['hm-wrap hm-lead', picks.length === 0 && 'hm-lead-alone']}>
+            <div class="hm-lead-hero">
+              <StoryCard post={heroPost} variant="hero" showTopic />
+            </div>
+            {news.length > 0 && <NewsStrip posts={news} />}
+            {/* Articles tagged `top` in Notion, chosen by hand */}
+            {picks.length > 0 && (
+              <section class="hm-picks" aria-labelledby="home-picks">
+                <div class="hm-heading">
+                  <h2 id="home-picks">{home.popularHeading}</h2>
                 </div>
-              </div>
-            </a>
+                <div class="hm-picks-list" data-count={picks.length}>
+                  {picks.map((post) => (
+                    <StoryCard post={post} variant="row" showTopic />
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
 
-          <!-- Picks: articles tagged `top` in Notion, chosen by hand -->
-          {picks.length > 0 && (
-            <section class="pt-4 pb-4">
-              <h2 class="font-headline text-xl font-bold text-outline m-0 mb-6">{picksHeading}</h2>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {picks.map((post) => <PickCard post={post} />)}
+          <div class="hm-wrap">
+            <AdUnit label="Ad — 728×90" format="horizontal" class="my-6" />
+          </div>
+
+          {science && (
+            <section class="hm-wrap hm-section">
+              <SectionHeading topic={science.name} />
+              <div class="hm-split">
+                <StoryCard post={science.posts[0]} variant="large" />
+                <div class="hm-rows">
+                  {science.posts.slice(1).map((post) => (
+                    <StoryCard post={post} variant="row" />
+                  ))}
+                </div>
               </div>
             </section>
           )}
 
-          <!-- Mid-feed ad -->
-          <AdUnit label="Ad — 728×90" format="horizontal" class="my-6" />
-
-          <!-- Kes Ultimu Artigu -->
-          {latestPosts.length > 0 && (
-            <section class="pt-8 pb-12">
-              <div class="flex flex-wrap justify-between items-end gap-4 mb-6">
-                <h2 class="font-headline text-xl font-bold text-outline m-0">
-                  {home.latestHeading}
-                </h2>
-                <a
-                  href={getNavLink('/posts/page/1')}
-                  class="text-primary font-bold flex items-center gap-1 hover:underline underline-offset-4 decoration-2 no-underline"
-                >
-                  {home.viewAllPosts}
-                  <span class="material-symbols-outlined text-lg">chevron_right</span>
-                </a>
+          {history && (
+            <section class="hm-section hm-band-navy">
+              <div class="hm-wrap">
+                <SectionHeading topic={history.name} />
+                <div class="hm-three">
+                  {history.posts.map((post) => (
+                    <StoryCard post={post} variant="column" />
+                  ))}
+                </div>
               </div>
-              <div class="flex flex-col gap-4" id="latest-posts-list">
-                {latestPosts.map((post, i) => (
-                  <div class:list={[i >= LATEST_INITIAL && 'latest-extra hidden']}>
-                    <PostCard post={post} variant="list" loading="lazy" />
-                  </div>
+            </section>
+          )}
+
+          {nature && (
+            <section class="hm-wrap hm-section">
+              <SectionHeading topic={nature.name} />
+              <div class="hm-mosaic">
+                {nature.posts.map((post) => (
+                  <StoryCard post={post} variant="overlay" />
                 ))}
               </div>
-              {latestPosts.length > LATEST_INITIAL && (
-                <div class="flex justify-center mt-8">
-                  <button
-                    id="load-more-btn"
-                    type="button"
-                    class="flex items-center gap-2 px-8 py-3 rounded-full border-2 border-outline-variant text-on-surface font-bold hover:border-primary hover:text-primary transition-colors"
-                    data-label-more={home.loadMorePosts}
-                    data-label-less={home.showLessPosts}
-                  >
-                    {home.loadMorePosts}
-                    <span class="material-symbols-outlined text-lg" id="load-more-icon">expand_more</span>
-                  </button>
-                </div>
-              )}
+            </section>
+          )}
+
+          {columns.length > 0 && (
+            <div class="hm-wrap hm-section hm-columns">
+              {columns.map(({ name, posts }) => (
+                <section>
+                  <SectionHeading topic={name} />
+                  <div class="hm-rows">
+                    {posts.map((post, i) => (
+                      <StoryCard post={post} variant={i === 0 ? 'column' : 'row'} />
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          )}
+
+          {stories && (
+            <section class="hm-section hm-band-soft">
+              <div class="hm-wrap">
+                <SectionHeading topic={stories.name} />
+                <ul class="hm-scroller hm-covers" tabindex="0" aria-label={stories.name}>
+                  {stories.posts.map((post) => (
+                    <li>
+                      <StoryCard post={post} variant="cover" />
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </section>
           )}
 
           <!-- Fika Ligadu band -->
-          <section class="mt-20 mb-4 ligadu-auth-when-signed-out">
+          <section class="hm-wrap hm-section ligadu-auth-when-signed-out">
             <div class="relative overflow-hidden rounded-2xl" style="background: linear-gradient(135deg, #0f2a5c 0%, #1a3f82 55%, #0e2560 100%);">
               {/* Grid texture */}
               <div class="absolute inset-0 opacity-[0.07]" style="background-image: repeating-linear-gradient(0deg, white 0, white 1px, transparent 1px, transparent 40px), repeating-linear-gradient(90deg, white 0, white 1px, transparent 1px, transparent 40px);" />
@@ -183,7 +183,7 @@ const latestPosts = allPostsSlice
                 </p>
                 <button
                   type="button"
-                  class="ligadu-open-sign-in inline-flex items-center gap-2 bg-white text-primary px-10 py-4 rounded-full font-bold text-base hover:shadow-2xl transition-all duration-300 active:scale-95 border-0 cursor-pointer"
+                  class="ligadu-open-sign-in inline-flex items-center gap-2 bg-white text-[#0058be] px-10 py-4 rounded-full font-bold text-base hover:shadow-2xl transition-all duration-300 active:scale-95 border-0 cursor-pointer"
                 >
                   {home.fikaLigaduCta}
                   <span class="material-symbols-outlined text-lg leading-none">arrow_forward</span>
@@ -198,23 +198,3 @@ const latestPosts = allPostsSlice
     }
   </div>
 </Layout>
-
-<script>
-  const btn = document.getElementById('load-more-btn') as HTMLButtonElement | null
-  const icon = document.getElementById('load-more-icon')
-  const extras = document.querySelectorAll<HTMLElement>('.latest-extra')
-
-  if (btn && extras.length > 0) {
-    let expanded = false
-    const labelMore = btn.dataset.labelMore ?? ''
-    const labelLess = btn.dataset.labelLess ?? ''
-
-    btn.addEventListener('click', () => {
-      expanded = !expanded
-      extras.forEach((el) => el.classList.toggle('hidden', !expanded))
-      const textNode = btn.firstChild as Text
-      if (textNode?.nodeType === Node.TEXT_NODE) textNode.data = expanded ? labelLess : labelMore
-      if (icon) icon.textContent = expanded ? 'expand_less' : 'expand_more'
-    })
-  }
-</script>

@@ -10,6 +10,7 @@ import {
   NUMBER_OF_POSTS_PER_PAGE,
   REQUEST_TIMEOUT_MS,
 } from '../../server-constants'
+import { isDailyNews } from '../home-sections.ts'
 import type { AxiosResponse } from 'axios'
 import type * as responses from './responses'
 import type * as requestParams from './request-params'
@@ -204,21 +205,22 @@ export async function getPostsByTag(
     .slice(0, pageSize)
 }
 
-const RECENT_POSTS = 3
+const RECENT_POSTS = 2
 
 export async function getFeaturedPost(): Promise<Post | null> {
-  const allPosts = await getAllPosts()
-  const featured = allPosts.find((post) =>
+  // Daily news has its own row on the home page and never takes the main spot.
+  const posts = (await getAllPosts()).filter((post) => !isDailyNews(post))
+  const featured = posts.find((post) =>
     post.AdminTags.find((tag) => tag.name.toLowerCase() === 'featured')
   )
   if (!featured) return null
 
   // The backoffice moves the tag when it publishes a post, but a build started
   // any other way (a merge, for example) can bring a new post in without it. A tag
-  // still on one of the last few posts is that leftover, so the newest post wins.
+  // still on the article before the newest is that leftover, so the newest one wins.
   // An older tagged article was chosen by hand and stays.
-  const isLeftover = allPosts.indexOf(featured) < RECENT_POSTS
-  return isLeftover ? allPosts[0] : featured
+  const isLeftover = posts.indexOf(featured) < RECENT_POSTS
+  return isLeftover ? posts[0] : featured
 }
 
 export async function getTopPosts(pageSize = 4): Promise<Post[]> {

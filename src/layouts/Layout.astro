@@ -35,6 +35,8 @@ export interface Props {
   path: string
   ogImage: string
   fullWidth?: boolean
+  /** With fullWidth: no side padding or maximum width, for pages with full-width bands */
+  edgeToEdge?: boolean
   showCategoryNav?: boolean
   structuredData?: Record<string, unknown>[]
   noindex?: boolean
@@ -42,7 +44,7 @@ export interface Props {
 }
 
 const app = uiStrings.app
-const { title = app.site.defaultTitle, description = app.site.defaultDescription, path = '/', ogImage = '', fullWidth = false, showCategoryNav = true, structuredData = [], noindex = false, hasMath = false } = Astro.props
+const { title = app.site.defaultTitle, description = app.site.defaultDescription, path = '/', ogImage = '', fullWidth = false, edgeToEdge = false, showCategoryNav = true, structuredData = [], noindex = false, hasMath = false } = Astro.props
 
 const SITE_NAME = 'Ligadu'
 
@@ -424,7 +426,7 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
       {fullWidth ? (
         <main
           id="main-content"
-          class="w-full max-w-7xl mx-auto px-4 md:px-8 pt-6"
+          class:list={["w-full", !edgeToEdge && "max-w-7xl mx-auto px-4 md:px-8 pt-6"]}
           style="overflow-x: hidden; min-width: 0; position: relative; z-index: 1;"
           tabindex="-1"
         >

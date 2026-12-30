@@ -321,7 +321,7 @@
 - infoHeading: Informason di Kontaktu
 - emailLabel: Email
 <!-- email: written this way on purpose so spam robots can't read the address. -->
-- email: kontaktu [at] ligadu [dot] com
+- email: info [at] ligadu [dot] com
 - instagramLabel: Instagram
 - instagramLink: @ligadu.cv
 - websiteLabel: Website
@@ -428,7 +428,7 @@
 - heading: 10. Kontaktu
 - intro: Si bu ten perguntas sobri es régra di privasidadi ô bu krê bus diretus, kontakta-nu:
 - emailLabel: Email:
-- email: privasidadi@ligadu.com
+- email: info [at] ligadu [dot] com
 - formLabel: Formuláriu:
 - formLink: Pájina di Kontaktu
 
@@ -564,7 +564,7 @@
 - heading: 11. Kontaktu
 - intro: Si bu ten perguntas sobri Régras di uzu, kontakta-nu:
 - emailLabel: Email:
-- email: legal@ligadu.com
+- email: info [at] ligadu [dot] com
 - formLabel: Formulário:
 - formLink: Pájina di Kontaktu
 - addressLabel: Inderésu:

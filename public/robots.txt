@@ -1,7 +1,13 @@
+# Search engines that read the full article
 User-agent: Googlebot
+User-agent: Bingbot
+Content-Signal: search=yes, ai-train=no
 Allow: /
 
-User-agent: Bingbot
+# AI search: may cite articles, and get the open preview, not the full text
+User-agent: OAI-SearchBot
+User-agent: PerplexityBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 
 User-agent: Mediapartners-Google
@@ -14,7 +20,9 @@ User-agent: LinkedInBot
 User-agent: WhatsApp
 Allow: /
 
+# Everyone else, including bots that collect text for AI training
 User-agent: *
+Content-Signal: ai-train=no
 Disallow: /
 
 Sitemap: https://ligadu.com/sitemap-index.xml

@@ -148,18 +148,6 @@ export const getTagLink = (tag: string) => {
   return pathJoin(BASE_PATH, `/posts/tag/${slugifyTag(tag)}`)
 }
 
-export const getPageLink = (page: number, tag: string) => {
-  if (page === 1) {
-    return tag ? getTagLink(tag) : pathJoin(BASE_PATH, '/posts/page/1')
-  }
-  return tag
-    ? pathJoin(
-        BASE_PATH,
-        `/posts/tag/${slugifyTag(tag)}/page/${page.toString()}`
-      )
-    : pathJoin(BASE_PATH, `/posts/page/${page.toString()}`)
-}
-
 export const MONTHS_SHORT = [
   'Jan',
   'Feb',

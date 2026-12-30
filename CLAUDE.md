@@ -39,9 +39,8 @@ src/
 ├── pages/
 │   ├── index.astro              # Home: main article, daily news row, picks, topic sections
 │   ├── posts/[slug].astro       # Single post (getStaticPaths from Notion)
-│   ├── posts/page/[page].astro  # Paginated post list
-│   ├── posts/tag/[tag].astro    # Tag filter (first page)
-│   ├── posts/tag/[tag]/page/[page].astro
+│   ├── posts/page/1.astro       # "Tudu": every article except daily news (old page numbers redirect here)
+│   ├── posts/tag/[tag].astro    # One topic, with "Más Populár" at the end
 │   ├── links/                   # Link in the Instagram bio: /links and its images
 │   ├── feed.ts                  # RSS endpoint
 │   ├── search-index.json.ts     # Full-text search index (JSON)
@@ -54,7 +53,7 @@ src/
 │   ├── PostBody.astro           # Wraps NotionBlocks
 │   ├── NotionBlocks.astro       # Block dispatcher (normalizes lists, prefetches embeds)
 │   ├── SearchModal.astro        # Client-side search UI
-│   └── ...                      # PostDate, PostTags, Pagination, ShareButtons, etc.
+│   └── ...                      # PostDate, PostTags, ShareButtons, etc.
 ├── lib/
 │   ├── notion/client.ts         # Notion SDK wrapper, caching, data normalization
 │   ├── notion/responses.ts      # Raw Notion API response types
@@ -175,7 +174,7 @@ Optional platform env for canonical `site` URL in `astro.config.mjs` (if unset, 
 - Global styles in `Layout.astro` `<style is:global>` block
 
 ### Routing Helpers
-- All internal links go through `getNavLink`, `getPostLink`, `getTagLink`, `getPageLink` from `blog-helpers.ts`
+- All internal links go through `getNavLink`, `getPostLink`, `getTagLink` from `blog-helpers.ts`
 - These prepend `BASE_PATH` automatically via `pathJoin()`
 
 ## Adding a New Notion Block Type

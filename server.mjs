@@ -1,7 +1,7 @@
 // Thin wrapper around the Astro Node adapter's standalone handler.
 //
 // Why this exists: @astrojs/node's standalone server serves prerendered
-// static routes (homepage, /posts/page/N, tag pages) directly from disk,
+// static routes (homepage, /posts/page/1, tag pages) directly from disk,
 // bypassing Astro middleware entirely — so src/middleware.ts's security
 // headers never reach those responses, only SSR routes (post pages, /404,
 // /feed). This wrapper intercepts every response at the raw HTTP layer,

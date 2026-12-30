@@ -115,7 +115,7 @@ export default defineConfig({
     sitemap({
       customPages: sitemapCustomPages,
       // Auto-discovery would also pick up prerendered routes we don't want
-      // (paginated /posts/page/* and /posts/tag/*/page/*, plus tag pages for
+      // (the /posts/page/1 list, plus tag pages for
       // thin tags like Natureza) - restrict the final sitemap to exactly the
       // URL set built in customPages.
       filter: (url) => sitemapCustomPages.includes(url),

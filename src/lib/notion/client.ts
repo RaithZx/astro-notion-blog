@@ -7,7 +7,6 @@ import ExifTransformer from 'exif-be-gone'
 import {
   NOTION_API_SECRET,
   DATABASE_ID,
-  NUMBER_OF_POSTS_PER_PAGE,
   REQUEST_TIMEOUT_MS,
 } from '../../server-constants'
 import { isDailyNews } from '../home-sections.ts'
@@ -230,66 +229,6 @@ export async function getTopPosts(pageSize = 4): Promise<Post[]> {
       post.AdminTags.find((tag) => tag.name.toLowerCase() === 'top')
     )
     .slice(0, pageSize)
-}
-
-// page starts from 1 not 0
-export async function getPostsByPage(page: number): Promise<Post[]> {
-  if (page < 1) {
-    return []
-  }
-
-  const allPosts = await getAllPosts()
-
-  const startIndex = (page - 1) * NUMBER_OF_POSTS_PER_PAGE
-  const endIndex = startIndex + NUMBER_OF_POSTS_PER_PAGE
-
-  return allPosts.slice(startIndex, endIndex)
-}
-
-// page starts from 1 not 0
-export async function getPostsByTagAndPage(
-  tagName: string,
-  page: number
-): Promise<Post[]> {
-  if (page < 1) {
-    return []
-  }
-
-  const allPosts = await getAllPosts()
-  const posts = allPosts.filter((post) =>
-    post.Tags.find((tag) => tag.name === tagName)
-  )
-
-  const startIndex = (page - 1) * NUMBER_OF_POSTS_PER_PAGE
-  const endIndex = startIndex + NUMBER_OF_POSTS_PER_PAGE
-
-  return posts.slice(startIndex, endIndex)
-}
-
-export async function getNumberOfPages(): Promise<number> {
-  const allPosts = await getAllPosts()
-  return (
-    Math.floor(allPosts.length / NUMBER_OF_POSTS_PER_PAGE) +
-    (allPosts.length % NUMBER_OF_POSTS_PER_PAGE > 0 ? 1 : 0)
-  )
-}
-
-export async function getNumberOfPagesByTag(tagName: string): Promise<number> {
-  const allPosts = await getAllPosts()
-  const posts = allPosts.filter((post) =>
-    post.Tags.find((tag) => tag.name === tagName)
-  )
-  return (
-    Math.floor(posts.length / NUMBER_OF_POSTS_PER_PAGE) +
-    (posts.length % NUMBER_OF_POSTS_PER_PAGE > 0 ? 1 : 0)
-  )
-}
-
-export async function getPostCountByTag(tagName: string): Promise<number> {
-  const allPosts = await getAllPosts()
-  return allPosts.filter((post) =>
-    post.Tags.some((t) => t.name === tagName)
-  ).length
 }
 
 export async function getAllBlocksByBlockId(blockId: string): Promise<Block[]> {

@@ -5,7 +5,8 @@ import type { SelectProperty } from '../../../lib/interfaces.ts'
 import {
   getPostsByTag,
   getAllTags,
-  getPostCountByTag,
+  getRankedPosts,
+  getTopPosts,
 } from '../../../lib/notion/client.ts'
 import { slugifyTag } from '../../../lib/blog-helpers.ts'
 import Layout from '../../../layouts/Layout.astro'
@@ -23,11 +24,17 @@ export async function getStaticPaths() {
 const { tag } = Astro.params
 const { tagName } = Astro.props
 
-const [posts, tags, totalInTag] = await Promise.all([
+const [posts, tags, rankedPosts, topPosts] = await Promise.all([
   getPostsByTag(tagName, 9999),
   getAllTags(),
-  getPostCountByTag(tagName),
+  getRankedPosts(12),
+  getTopPosts(12),
 ])
+
+// The articles picked by hand, without those already in this list
+const picks = (rankedPosts.length > 0 ? rankedPosts : topPosts)
+  .filter((pick) => !posts.some((post) => post.PageId === pick.PageId))
+  .slice(0, 4)
 
 const brand = uiStrings.app.layout.brandName
 const cp = uiStrings.app.categoryPage
@@ -42,14 +49,6 @@ const cp = uiStrings.app.categoryPage
   showCategoryNav={false}
 >
   <div slot="main" class="w-full min-w-0">
-    <CategoryTagMain
-      tag={tagName}
-      posts={posts}
-      currentPage={1}
-      numberOfPages={1}
-      totalInTag={totalInTag}
-      allTags={tags}
-      useLoadMore={true}
-    />
+    <CategoryTagMain tag={tagName} posts={posts} allTags={tags} picks={picks} />
   </div>
 </Layout>

@@ -1,206 +1,108 @@
 ---
 /**
- * Category / tag archive — Stitch “Teknolodjia” layout: editorial hero, tag pills,
- * featured + grid feed, newsletter sidebar.
+ * Article list: every article ("Tudu") or one topic. A compact list meant for
+ * finding articles, while the home page is for discovering them.
  */
-import { Image } from 'astro:assets'
 import type { Post, SelectProperty } from '../lib/interfaces.ts'
-import { getNavLink, getPostLink } from '../lib/blog-helpers.ts'
-import { getImageFromNotionUrl } from '../lib/image-helpers.ts'
+import { getNavLink } from '../lib/blog-helpers.ts'
 import CategoryPill from './CategoryPill.astro'
-import Pagination from './Pagination.astro'
-import PostCard from './PostCard.astro'
+import StoryCard from './home/StoryCard.astro'
 import uiStrings from '../locales/ui-strings.json'
-const ca = uiStrings.app.categoryArchive
+import '../styles/home.css'
 
 export interface Props {
-  /** Tag name when viewing a category; use '' when `allPostsArchive` is true */
+  /** Topic name, or '' for the list of every article */
   tag: string
   posts: Post[]
-  currentPage: number
-  numberOfPages: number
-  /** Total posts in scope (in-tag count or site-wide count for all archive) */
-  totalInTag: number
   allTags: SelectProperty[]
-  /** Full post list at `/posts/page/N` — same chrome as tag archives, "Tudu" pill active */
-  allPostsArchive?: boolean
-  /** Replace pagination with a load-more button (all posts pre-rendered, toggled client-side) */
-  useLoadMore?: boolean
+  /** Articles suggested below the list */
+  picks?: Post[]
 }
 
-const GRID_INITIAL = 8
+const { tag, posts, allTags, picks = [] } = Astro.props
+const ca = uiStrings.app.categoryArchive
 
-const {
-  tag,
-  posts,
-  currentPage,
-  numberOfPages,
-  totalInTag,
-  allTags,
-  allPostsArchive = false,
-  useLoadMore = false,
-} = Astro.props
+// How many articles show at first, and how many more with each press
+const STEP = 16
 
-const paginationTag = allPostsArchive ? '' : tag
-const headerLabel = allPostsArchive ? ca.allLabel : tag
-
-
-
-const loadPostImage = (post: Post) => {
-  if (!post.FeaturedImage?.Url) return null
-  if (import.meta.env.DEV) return post.FeaturedImage.Url
-  const imported = getImageFromNotionUrl(new URL(post.FeaturedImage.Url))
-  return imported || post.FeaturedImage.Url
-}
-
-const featuredPost = currentPage === 1 && posts.length > 0 ? posts[0] : null
-const featuredImage = featuredPost ? loadPostImage(featuredPost) : null
-const gridPosts =
-  currentPage === 1 && posts.length > 1 ? posts.slice(1) : currentPage > 1 ? posts : []
-
-const allPostsIndexPath = getNavLink('/posts/page/1')
+const allPostsPath = getNavLink('/posts/page/1')
 ---
 
 <div class="w-full pb-24">
-  <!-- Editorial header -->
-  <section class="mb-6">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
-      <div class="max-w-2xl">
-        <h1
-          class="text-5xl sm:text-6xl md:text-7xl font-black font-headline tracking-tighter text-on-surface leading-none m-0"
-        >
-          {headerLabel}.
-        </h1>
+  <h1 class="!text-[2.75rem] md:!text-6xl font-bold font-headline tracking-tight text-on-surface !leading-none m-0">
+    {tag || ca.allLabel}
+  </h1>
+
+  <!-- Topics -->
+  <nav class="relative mt-3 mb-4" aria-label={uiStrings.app.layout.drawerTopicsHeading}>
+    <div class="flex gap-2 overflow-x-auto py-3 no-scrollbar" id="topic-pills" data-scroll-fade>
+      <a
+        href={allPostsPath}
+        aria-current={tag ? undefined : 'page'}
+        class:list={[
+          'shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm no-underline transition-all duration-200 border',
+          tag
+            ? 'font-medium bg-surface-container-lowest border-outline-variant/20 text-on-surface hover:bg-surface-container hover:border-primary/30 hover:text-primary dark:bg-surface-container-high dark:border-outline-variant/40 dark:hover:bg-surface-container-highest'
+            : 'bg-[#0058be] text-white border-transparent font-semibold',
+        ]}
+      >
+        {ca.allLabel}
+      </a>
+      {allTags.map((t) => <CategoryPill name={t.name} active={t.name === tag} />)}
+    </div>
+    <div class="scroll-fade-left absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-surface to-transparent pointer-events-none opacity-0 transition-opacity" aria-hidden="true"></div>
+    <div class="scroll-fade-right absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-surface to-transparent pointer-events-none transition-opacity" aria-hidden="true"></div>
+  </nav>
+
+  {
+    posts.length === 0 && (
+      <div class="bg-surface-container-low rounded-lg p-12 text-center">
+        <p class="text-on-surface-variant text-lg m-0">
+          {tag ? ca.noPostsCategory : ca.noPostsAll}
+        </p>
       </div>
-    </div>
-  </section>
+    )
+  }
 
-  <!-- Tag pills -->
-  <div class="relative mb-6">
-    <div class="flex gap-2 overflow-x-auto py-3" data-scroll-fade style="scrollbar-width: none; -ms-overflow-style: none;">
-    <a
-      href={allPostsIndexPath}
-      class:list={[
-        'shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm no-underline transition-all duration-200 border',
-        allPostsArchive
-          ? 'bg-primary/10 text-primary border-primary/40 font-semibold'
-          : 'font-medium bg-surface-container-lowest border-outline-variant/20 text-on-surface hover:bg-surface-container hover:border-primary/30 hover:text-primary dark:bg-surface-container-high dark:border-outline-variant/40 dark:hover:bg-surface-container-highest',
-      ]}
-    >
-      {ca.allLabel}
-    </a>
-    {allTags.map((t) => (
-      <CategoryPill name={t.name} active={!allPostsArchive && t.name === tag} />
-    ))}
+  <div class="hm hm-archive">
+    <div class="hm-list" id="article-list">
+      {
+        posts.map((post, i) => (
+          <div hidden={i >= STEP}>
+            <StoryCard post={post} variant="row" showTopic={!tag} />
+          </div>
+        ))
+      }
     </div>
-    <div class="scroll-fade-left absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-surface to-transparent pointer-events-none opacity-0 transition-opacity" aria-hidden="true" />
-    <div class="scroll-fade-right absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-surface to-transparent pointer-events-none transition-opacity" aria-hidden="true" />
-  </div>
 
-  <div class="w-full space-y-16">
     {
-      totalInTag === 0 ? (
-        <div class="bg-surface-container-low rounded-lg p-12 text-center">
-          <p class="text-on-surface-variant text-lg m-0 mb-6">
-            {allPostsArchive ? ca.noPostsAll : ca.noPostsCategory}
-          </p>
-          {!allPostsArchive && (
-            <a
-              href={allPostsIndexPath}
-              class="inline-flex items-center gap-2 text-primary font-bold no-underline hover:underline underline-offset-4 decoration-2"
-            >
-              {ca.viewAllPosts}
-              <span class="material-symbols-outlined !text-lg" aria-hidden="true">arrow_forward</span>
-            </a>
-          )}
+      posts.length > STEP && (
+        <div class="flex justify-center mt-8">
+          <button
+            id="load-more"
+            type="button"
+            data-step={STEP}
+            class="inline-flex items-center gap-2 min-h-[3rem] px-8 rounded-full border-0 bg-surface-container-high text-on-surface font-bold cursor-pointer hover:bg-surface-container-highest transition-colors"
+          >
+            {ca.loadMore}
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">expand_more</span>
+          </button>
         </div>
-      ) : (
-        <>
-          {featuredPost && (
-            <article class="group mb-12">
-              <a href={getPostLink(featuredPost.Slug)} class="block no-underline">
-                <div class="rounded-xl overflow-hidden relative h-[380px] md:h-[500px] bg-surface-container-high transition-shadow duration-300 group-hover:shadow-ambient">
-                  {featuredImage ? (
-                    <div class="absolute inset-0 group-hover:scale-105 transition-transform duration-700">
-                      {typeof featuredImage === 'string' ? (
-                        <img
-                          src={featuredImage}
-                          alt={featuredPost.Title}
-                          class="w-full h-full object-cover"
-                          loading="eager"
-                        />
-                      ) : (
-                        <Image
-                          src={featuredImage}
-                          alt={featuredPost.Title}
-                          class="w-full h-full object-cover"
-                          loading="eager"
-                        />
-                      )}
-                    </div>
-                  ) : (
-                    <div class="absolute inset-0 bg-gradient-to-br from-primary/20 via-surface-container to-tertiary/15" />
-                  )}
-                  <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent pointer-events-none" />
-                  <div class="absolute bottom-0 left-0 right-0 px-6 pb-7 pt-16 md:px-10 md:pb-9">
-                    {featuredPost.Tags && featuredPost.Tags.length > 0 && (
-                      <div class="flex flex-wrap gap-3 mb-3">
-                        {featuredPost.Tags.slice(0, 3).map((t) => (
-                          <span class="text-tertiary-fixed font-bold text-[10px] uppercase tracking-widest">
-                            {t.name}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    <h2 class="text-2xl md:text-3xl lg:text-4xl font-bold font-headline text-white leading-tight mb-3 m-0">
-                      {featuredPost.Title}
-                    </h2>
-                    {featuredPost.Excerpt && (
-                      <p class="text-sm md:text-base text-white/75 max-w-2xl leading-relaxed m-0 line-clamp-2">
-                        {featuredPost.Excerpt}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </a>
-            </article>
-          )}
+      )
+    }
 
-          {gridPosts.length > 0 && (
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 md:gap-12" id="tag-grid">
-              {gridPosts.map((post, i) => (
-                <div class:list={[useLoadMore && i >= GRID_INITIAL && 'tag-extra hidden']}>
-                  <PostCard post={post} />
-                </div>
-              ))}
-            </div>
-          )}
-
-          {useLoadMore && gridPosts.length > GRID_INITIAL && (
-            <div class="flex justify-center mt-8">
-              <button
-                id="tag-load-more-btn"
-                type="button"
-                class="flex items-center gap-2 px-8 py-3 rounded-full border-2 border-outline-variant text-on-surface font-bold hover:border-primary hover:text-primary transition-colors"
-                data-label-more={ca.loadMore}
-                data-label-less={ca.showLess}
-              >
-                {ca.loadMore}
-                <span class="material-symbols-outlined text-lg" id="tag-load-more-icon">expand_more</span>
-              </button>
-            </div>
-          )}
-
-          {!useLoadMore && numberOfPages > 1 && (
-            <div class="pt-4">
-              <Pagination
-                tag={paginationTag}
-                currentPage={currentPage}
-                numberOfPages={numberOfPages}
-              />
-            </div>
-          )}
-        </>
+    {
+      picks.length > 0 && (
+        <section aria-labelledby="archive-picks">
+          <div class="hm-heading">
+            <h2 id="archive-picks">{uiStrings.app.home.popularHeading}</h2>
+          </div>
+          <div class="hm-list">
+            {picks.map((post) => (
+              <StoryCard post={post} variant="row" showTopic />
+            ))}
+          </div>
+        </section>
       )
     }
   </div>
@@ -208,23 +110,26 @@ const allPostsIndexPath = getNavLink('/posts/page/1')
 
 <script>
   import { initScrollFade } from '../lib/scroll-fade-init'
+
+  // On phones the open topic can be past the edge of the screen: bring it in
+  const pills = document.getElementById('topic-pills')
+  const current = pills?.querySelector<HTMLElement>('[aria-current]')
+  if (pills && current) {
+    const offset =
+      current.getBoundingClientRect().left - pills.getBoundingClientRect().left
+    pills.scrollLeft += offset - (pills.clientWidth - current.clientWidth) / 2
+  }
   initScrollFade()
 
-  const btn = document.getElementById('tag-load-more-btn') as HTMLButtonElement | null
-  const icon = document.getElementById('tag-load-more-icon')
-  const extras = document.querySelectorAll<HTMLElement>('.tag-extra')
-
-  if (btn && extras.length > 0) {
-    let expanded = false
-    const labelMore = btn.dataset.labelMore ?? ''
-    const labelLess = btn.dataset.labelLess ?? ''
-
-    btn.addEventListener('click', () => {
-      expanded = !expanded
-      extras.forEach((el) => el.classList.toggle('hidden', !expanded))
-      const textNode = btn.firstChild as Text
-      if (textNode?.nodeType === Node.TEXT_NODE) textNode.data = expanded ? labelLess : labelMore
-      if (icon) icon.textContent = expanded ? 'expand_less' : 'expand_more'
-    })
-  }
+  const button = document.getElementById('load-more') as HTMLButtonElement | null
+  button?.addEventListener('click', () => {
+    const waiting = document.querySelectorAll<HTMLElement>(
+      '#article-list > [hidden]'
+    )
+    const step = Number(button.dataset.step)
+    const next = [...waiting].slice(0, step)
+    next.forEach((item) => (item.hidden = false))
+    next[0]?.querySelector('a')?.focus({ preventScroll: true })
+    if (waiting.length <= step) button.remove()
+  })
 </script>

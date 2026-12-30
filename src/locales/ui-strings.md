@@ -282,15 +282,8 @@
 
 ### pagination
 
-- pageOf: Pájina {{current}} di {{total}}
 - previous: Anterior
 - next: Prósimu
-- pageAriaLabel: Pájina {{page}}
-- previousAriaLabel: Pájina anterior
-- nextAriaLabel: Prósimu pájina
-<!-- ariaLabel: read aloud by screen readers for the page-number bar. -->
-<!-- Still in English: needs translation. -->
-- ariaLabel: Pagination Navigation
 
 ### categoryArchive
 - allLabel: Tudu
@@ -298,16 +291,13 @@
 - noPostsCategory: Ka tene artigu nesta kategoria inda.
 - viewAllPosts: Odja tudu artigu
 - loadMore: Odja más artigu
-- showLess: Odja ménus
 
 ### categoryPage
 - titleTemplate: {{tag}} | {{brand}}
-- titlePageTemplate: {{tag}} | Pájina {{page}} | {{brand}}
 - descriptionTemplate: Artigus di {{tag}}
 
 ### allPostsPage
 - titleAll: Tudu | {{brand}}
-- titlePage: Tudu · Pájina {{page}} | {{brand}}
 
 ### noContents
 - message: Ka tene ninhun sujiston inda

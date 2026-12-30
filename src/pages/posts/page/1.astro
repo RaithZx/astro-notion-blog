@@ -1,0 +1,28 @@
+---
+export const prerender = true
+
+import { getAllPosts, getAllTags } from '../../../lib/notion/client.ts'
+import { isDailyNews } from '../../../lib/home-sections.ts'
+import Layout from '../../../layouts/Layout.astro'
+import CategoryTagMain from '../../../components/CategoryTagMain.astro'
+import uiStrings from '../../../locales/ui-strings.json'
+
+const [allPosts, tags] = await Promise.all([getAllPosts(), getAllTags()])
+
+// Daily news would fill this list. It has its own under "Notísias".
+const posts = allPosts.filter((post) => !isDailyNews(post))
+const app = uiStrings.app
+---
+
+<Layout
+  title={app.allPostsPage.titleAll.replace('{{brand}}', app.layout.brandName)}
+  description={app.site.homeDescription}
+  path="/posts/page/1"
+  ogImage=""
+  fullWidth={true}
+  showCategoryNav={false}
+>
+  <div slot="main" class="w-full min-w-0">
+    <CategoryTagMain tag="" posts={posts} allTags={tags} />
+  </div>
+</Layout>

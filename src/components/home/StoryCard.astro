@@ -1,8 +1,9 @@
 ---
-/** One article on the home page. The look of each variant is in styles/home.css. */
+/** One article on the home page and in the article lists. The look of each variant is in styles/home.css. */
 import { Image } from 'astro:assets'
 import type { Post } from '../../lib/interfaces.ts'
 import { getDateStr, getPostLink } from '../../lib/blog-helpers.ts'
+import { isDailyNews, splitDailyNews } from '../../lib/home-sections.ts'
 import { getImageFromNotionUrl } from '../../lib/image-helpers.ts'
 
 export interface Props {
@@ -37,6 +38,12 @@ const SIZES = {
   overlay: '(min-width: 700px) 760px, 100vw',
   cover: '560px',
 }
+// Daily news titles only differ in the date, which the card shows anyway
+const { headline, rest } = isDailyNews(post)
+  ? splitDailyNews(post)
+  : { headline: post.Title, rest: post.Excerpt }
+// Keeps short endings such as "leba-l" and "toka-nu" on the same line
+const title = headline.replace(/-(?=\p{L}{1,2}(?!\p{L}))/gu, '-\u2060')
 const topic = showTopic ? post.Tags?.[0]?.name : null
 ---
 
@@ -60,8 +67,8 @@ const topic = showTopic ? post.Tags?.[0]?.name : null
   </span>
   <span class="hm-text">
     {topic && <span class="hm-topic">{topic}</span>}
-    <Title class="hm-title">{post.Title}</Title>
-    {post.Excerpt && <span class="hm-excerpt">{post.Excerpt}</span>}
+    <Title class="hm-title">{title}</Title>
+    {rest && <span class="hm-excerpt">{rest}</span>}
     {post.Date && <span class="hm-date">{getDateStr(post.Date)}</span>}
   </span>
 </a>

@@ -322,6 +322,8 @@
 - emailLabel: Email
 <!-- email: written this way on purpose so spam robots can't read the address. -->
 - email: kontaktu [at] ligadu [dot] com
+- instagramLabel: Instagram
+- instagramLink: @ligadu.cv
 - websiteLabel: Website
 - website: www.ligadu.com
 - linkedinLabel: LinkedIn

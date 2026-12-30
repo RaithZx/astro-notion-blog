@@ -292,8 +292,9 @@ export const isYouTubeURL = (url: URL): boolean => {
 // instead of the anonymous-visitor preview: this keeps articles findable in
 // search while AI bots (GPTBot, ClaudeBot, CCBot, etc.) and every other crawler
 // get the preview at most. Bing would also reuse the text for AI answers and
-// training, so Layout.astro sends it opt-out meta tags. Keep this list in step
-// with public/robots.txt. UA sniffing is spoofable, but this is a soft
+// training, so Layout.astro sends it opt-out meta tags. Every bot here must
+// also be allowed in public/robots.txt, which additionally lets in AI-search
+// and link-preview bots that should only see the preview. UA sniffing is spoofable, but this is a soft
 // engagement gate (not a paid paywall), so the tradeoff is acceptable. See
 // Google's paywalled-content guidance:
 // https://developers.google.com/search/docs/appearance/structured-data/paywalled-content

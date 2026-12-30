@@ -22,7 +22,7 @@ const items = Astro.props.posts.map((post) => {
 })
 ---
 
-<section class="hm-news" aria-labelledby="home-news">
+<section class="hm-news" data-home-section="news" aria-labelledby="home-news">
   <div class="hm-heading">
     <h2 id="home-news"><a href={newsLink}>{home.newsHeading}</a></h2>
     <div class="hm-arrows">

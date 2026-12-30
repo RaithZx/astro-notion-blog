@@ -131,6 +131,10 @@ Optional platform env for canonical `site` URL in `astro.config.mjs` (if unset, 
 - Main article: the one with the `featured` tag, or else the newest that isn't daily news
 - "Más Populár": up to 3 articles with the `top` tag (or `Rank`)
 - Each topic shows its newest article first, then others that change every day (with each build). No article appears twice
+- Each section has `data-home-section`, the name Umami shows. `src/lib/home-tracking.ts` sends `home_scroll_depth`, `home_section_viewed` and `home_section_clicked`
+
+### Accounts in Umami
+- `src/lib/account-tracking.ts` sends `account_created` once per new account, with the `page` and the button (`placement`) that opened the sign-in window, and `home_auth_clicked` for those buttons on the home page. Buttons take their name from the nearest `data-auth-placement`. Never send an email, name or account id
 
 ### Link in bio (`/links`)
 - The address in the Instagram bio. Rendered on request, 24 articles: the newest one first, then the others by the last day they came out or were posted on Instagram (`InstagramAt`)

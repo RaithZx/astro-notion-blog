@@ -562,6 +562,8 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
     <script>
       import { initScrollFade } from '../lib/scroll-fade-init'
       import { rememberAuthOrigin, trackAccountCreated } from '../lib/account-tracking'
+      import { initAuthTracking } from '../lib/auth-tracking'
+      import { trackEvent } from '../lib/umami'
       initScrollFade()
 
       document.addEventListener('DOMContentLoaded', function() {
@@ -591,24 +593,38 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
               signedOut.forEach(function (el) { el.classList.remove('ligadu-auth-hide'); });
             }
           }
+          function openAuth(signUp) {
+            var c = window.Clerk;
+            if (c.user) return;
+            var redirectUrl = window.location.href;
+            if (signUp) c.openSignUp({ afterSignUpUrl: redirectUrl, afterSignInUrl: redirectUrl });
+            else c.openSignIn({ afterSignInUrl: redirectUrl });
+          }
+          var authTracking = initAuthTracking();
           document.body.addEventListener('click', function (e) {
             var t = e.target;
             if (!(t instanceof Element)) return;
             var signInBtn = t.closest('.ligadu-open-sign-in');
             var signUpBtn = t.closest('.ligadu-open-sign-up');
             if (!signInBtn && !signUpBtn) return;
-            var c = window.Clerk;
-            if (!c) return;
-            rememberAuthOrigin(signInBtn || signUpBtn);
-            var redirectUrl = window.location.href;
-            if (signInBtn && typeof c.openSignIn === 'function') {
-              e.preventDefault(); c.openSignIn({ afterSignInUrl: redirectUrl });
-            } else if (signUpBtn && typeof c.openSignUp === 'function') {
-              e.preventDefault(); c.openSignUp({ afterSignUpUrl: redirectUrl, afterSignInUrl: redirectUrl });
-            }
+            var button = signInBtn || signUpBtn;
+            if (button.getAttribute('aria-busy') === 'true') return;
+            e.preventDefault();
+            var ready = Boolean(window.Clerk && window.Clerk.loaded);
+            rememberAuthOrigin(button, ready);
+            if (ready) { openAuth(Boolean(signUpBtn)); return; }
+            // On a slow connection Clerk can take seconds to load. Open the
+            // form when it does, instead of ignoring the tap.
+            button.setAttribute('aria-busy', 'true');
+            waitForClerkLoaded(15000).then(function () {
+              button.removeAttribute('aria-busy');
+              if (window.Clerk && window.Clerk.loaded) openAuth(Boolean(signUpBtn));
+              else trackEvent('auth_unavailable', { action: signUpBtn ? 'sign_up' : 'sign_in' });
+            });
           }, true);
           waitForClerkLoaded(30000).then(function () {
             if (!window.Clerk) return;
+            authTracking.watchErrors();
             syncAuthPanels();
             window.Clerk.addListener(syncAuthPanels);
             maybeShowWelcomeSupport();
@@ -1304,6 +1320,13 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
     }
   }
   
+  /* A sign-in button tapped while Clerk is still loading */
+  .ligadu-open-sign-in[aria-busy='true'],
+  .ligadu-open-sign-up[aria-busy='true'] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
   /* Clerk auth chrome: hide signed-in / signed-out blocks without breaking md:flex / md:hidden */
   .ligadu-auth-hide {
     display: none !important;

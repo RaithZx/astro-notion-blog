@@ -135,6 +135,7 @@ Optional platform env for canonical `site` URL in `astro.config.mjs` (if unset, 
 
 ### Accounts in Umami
 - `src/lib/account-tracking.ts` sends `account_created` once per new account, with the `page` and the button (`placement`) that opened the sign-in window, and `home_auth_clicked` for those buttons on the home page. Buttons take their name from the nearest `data-auth-placement`. Never send an email, name or account id
+- `src/lib/auth-tracking.ts` measures the steps before the account, in this order: `gate_cta_viewed` (the wall's button on screen), `auth_clicked` (any button; `ready: false` if Clerk was still loading), `auth_form_viewed`, `auth_form_started`, `auth_form_submitted`, `auth_code_viewed`. With Google: `auth_google_clicked`, then `auth_details_viewed` (terms to accept on the way back). Also `auth_error` (`field`, `code`), `auth_closed` (`step`, `how`, `seconds`) and `auth_unavailable` (Clerk never loaded). It reads the steps from Clerk's class names, so check it after a major Clerk update
 
 ### Link in bio (`/links`)
 - The address in the Instagram bio. Rendered on request, 24 articles: the newest one first, then the others by the last day they came out or were posted on Instagram (`InstagramAt`)

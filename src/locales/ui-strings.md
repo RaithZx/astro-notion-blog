@@ -624,6 +624,10 @@
 <!-- closeAriaLabel: read aloud by screen readers for the × button that closes the note. -->
 - closeAriaLabel: Fitxa
 
+### activated
+<!-- Small note shown when someone arrives from the link in the activation email. Not shown until the [] is removed. -->
+- message: [] A tua conta está ativa. Obrigado!
+
 ## email
 
 ### newPost
@@ -639,3 +643,14 @@
 <!-- supportText, supportCta: last line of the email card, below the "Read more" button, with a link to Buy Me a Coffee. Unlike the lines above, a [] here does not stop the email: the line is just left out until it is reviewed. -->
 - supportText: Bu gosta di Ligadu? Bu pode apoia-nu ku un kafé.
 - supportCta:  ☕ Apoia-nu
+
+### activation
+<!-- Email sent right after someone creates an account, with a link that confirms the address. Lines marked [] are drafts in Portuguese, to be written in Kabuverdianu: this email will not send until every [] is removed. It does not affect new-article emails. -->
+<!-- subject: the email's subject line. -->
+- subject: [] Ativa a tua conta no Ligadu
+- heading: [] Ativa a tua conta
+<!-- body: why to tap the button. Emails about new articles only start after that. -->
+- body: [] A tua conta já está criada. Carrega no botão para confirmares o teu email e receberes os artigos novos.
+- cta: [] Ativar conta
+<!-- ignore: small footer text, for someone who didn't create the account. -->
+- ignore: [] Se não criaste esta conta, ignora este email.

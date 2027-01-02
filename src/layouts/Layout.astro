@@ -50,6 +50,7 @@ const SITE_NAME = 'Ligadu'
 
 // Support placements whose copy the linguist hasn't approved stay hidden.
 const showHeaderSupport = isCopyReviewed(app.layout.headerSupportCta)
+const showActivated = isCopyReviewed(app.activated.message)
 const showWelcomeSupport = isCopyReviewed(
   app.welcome.heading,
   app.welcome.body,
@@ -451,6 +452,18 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
     
     <BackToTop />
 
+    <!-- Shown to people arriving from the link in the activation email -->
+    {showActivated && (
+      <p
+        id="ligadu-activated"
+        class="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-sm z-[80] m-0 rounded-2xl bg-surface-container-lowest p-5 font-bold font-headline text-on-surface shadow-ambient border border-outline-variant/30"
+        role="status"
+        hidden
+      >
+        {app.activated.message}
+      </p>
+    )}
+
     <!-- One-time thank-you shown right after someone creates an account (see maybeShowWelcomeSupport) -->
     {showWelcomeSupport && (
       <div
@@ -634,6 +647,19 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
           });
         }
         setupLigaduAuthChrome();
+
+        // ligadu-backoffice sends people here once their activation link worked
+        var address = new URL(window.location.href);
+        if (address.searchParams.get('konta') === 'ativadu') {
+          address.searchParams.delete('konta');
+          window.history.replaceState(null, '', address);
+          trackEvent('account_activated', {});
+          var activatedNote = document.getElementById('ligadu-activated');
+          if (activatedNote) {
+            activatedNote.hidden = false;
+            setTimeout(function () { activatedNote.hidden = true; }, 8000);
+          }
+        }
 
         // Shows the thank-you note once per browser, only to an account created
         // in the last 15 minutes, so existing Members never see it.

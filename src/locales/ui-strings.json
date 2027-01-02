@@ -576,6 +576,9 @@
       "body": "Gosi bu ta resebe novu artigu na bu email. Si bu kre apoia nos trabadju, bu pode pâga-nu un kafé.",
       "cta": "☕ Apoia-nu",
       "closeAriaLabel": "Fitxa"
+    },
+    "activated": {
+      "message": "[] A tua conta está ativa. Obrigado!"
     }
   },
   "email": {
@@ -586,6 +589,13 @@
       "unsubscribe": "Sai di lista di email",
       "supportText": "Bu gosta di Ligadu? Bu pode apoia-nu ku un kafé.",
       "supportCta": " ☕ Apoia-nu"
+    },
+    "activation": {
+      "subject": "[] Ativa a tua conta no Ligadu",
+      "heading": "[] Ativa a tua conta",
+      "body": "[] A tua conta já está criada. Carrega no botão para confirmares o teu email e receberes os artigos novos.",
+      "cta": "[] Ativar conta",
+      "ignore": "[] Se não criaste esta conta, ignora este email."
     }
   }
 }

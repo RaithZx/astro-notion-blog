@@ -239,14 +239,14 @@
 ### join
 <!-- The form that asks only for an email, in the article wall and in the window the other sign-up buttons open. Until every [] here is removed, the site keeps the old sign-up window. Its title and button come from contentGate, above. -->
 <!-- consent: small text under the button. {{terms}} and {{privacy}} are replaced by links with the two names below. -->
-- consent: [] Ao continuares, concordas com as {{terms}} e as {{privacy}}.
+- consent: Ora ki bu kontinua, bu ta konkorda ku {{terms}} i {{privacy}}.
 - termsLabel: Régras di uzu
 - privacyLabel: Régras di Privasidadi
-- errorEmail: [] Verifica o teu email. Parece ter um erro.
+- errorEmail: Djobe bu email. El parse ten un eru.
 <!-- errorRetry: something failed on the site, not in what the person wrote. -->
-- errorRetry: [] Não conseguimos agora. Tenta outra vez.
+- errorRetry: Nu ka konsige gósi. Tenta otu bês.
 <!-- joined: small note shown when the article opens, right after joining. -->
-- joined: [] Já podes ler tudo! Enviámos-te um email para confirmares a tua conta.
+- joined: Dja bu pode lé tudu! Nu dja manda-u un email pa bu konfirma bu konta.
 
 ### backToTop
 
@@ -638,7 +638,7 @@
 
 ### activated
 <!-- Small note shown when someone arrives from the link in the activation email. Not shown until the [] is removed. -->
-- message: [] O teu email está confirmado. Obrigado!
+- message: Bu email sta konfirmadu. Obrigadu!
 
 ## email
 
@@ -657,12 +657,12 @@
 - supportCta:  ☕ Apoia-nu
 
 ### activation
-<!-- Welcome email sent right after someone joins, with a link that confirms the address. Lines marked [] are drafts in Portuguese, to be written in Kabuverdianu: this email will not send until every [] is removed. It does not affect new-article emails. -->
+<!-- Welcome email sent right after someone joins, with a link that confirms the address. This email will not send while any line here starts with []. It does not affect new-article emails. -->
 <!-- subject: the email's subject line. -->
-- subject: [] Bem-vindo ao Ligadu! Confirma o teu email
-- heading: [] Bem-vindo ao Ligadu!
+- subject: Benvindu na Ligadu! Konfirma bu email.
+- heading: Benvindu na Ligadu!
 <!-- body: why to tap the button. Emails about new articles only start after that. -->
-- body: [] Já podes ler todos os artigos. Carrega no botão para confirmares o teu email e receberes os artigos novos.
-- cta: [] Confirmar email
+- body: Dja bu pode lé tudu artigu. Klika na boton pa konfirma bu email i resebe kes artigu novu.
+- cta: Konfirma email
 <!-- ignore: small footer text, for someone who didn't create the account. -->
-- ignore: [] Se não foste tu, ignora este email.
+- ignore: Si ka foi bo, ignora es email.

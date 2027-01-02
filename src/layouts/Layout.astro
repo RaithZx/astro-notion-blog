@@ -638,6 +638,7 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
           waitForClerkLoaded(30000).then(function () {
             if (!window.Clerk) return;
             authTracking.watchErrors();
+            authTracking.watchGoogleReturn();
             syncAuthPanels();
             window.Clerk.addListener(syncAuthPanels);
             maybeShowWelcomeSupport();

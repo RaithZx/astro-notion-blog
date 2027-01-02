@@ -8,8 +8,16 @@ interface ClerkError {
   meta?: { param_name?: string }
 }
 
+interface OAuthAttempt {
+  error?: { code?: string } | null
+}
+
 interface ClerkInstance {
   user?: unknown
+  client?: {
+    signUp?: { verifications?: { externalAccount?: OAuthAttempt } }
+    signIn?: { firstFactorVerification?: OAuthAttempt }
+  }
   /** Internal to Clerk, so its absence must not break anything. */
   __internal_onAfterResponse?: (
     callback: (
@@ -28,6 +36,16 @@ const STEP_EVENTS: Record<string, string> = {
   emailCode: 'auth_code_viewed',
   complete: 'auth_details_viewed', // back from Google, terms still to accept
 }
+
+const GOOGLE_KEY = 'ligadu-auth-google'
+
+/** Umami shows some of these as Chrome. Google may refuse sign-in inside them. */
+const inApp = () =>
+  /Instagram/.test(navigator.userAgent)
+    ? 'instagram'
+    : /FBAN|FBAV|FB_IAB/.test(navigator.userAgent)
+      ? 'facebook'
+      : 'none'
 
 const clerk = () => (window as { Clerk?: ClerkInstance }).Clerk
 
@@ -134,7 +152,12 @@ export function initAuthTracking() {
       if (target.closest('.cl-socialButtonsBlockButton__google')) {
         check()
         toGoogle = true
-        send('auth_google_clicked')
+        send('auth_google_clicked', { app: inApp() })
+        try {
+          sessionStorage.setItem(GOOGLE_KEY, String(Date.now()))
+        } catch {
+          // Private mode: the way back goes unmeasured
+        }
       }
     },
     true
@@ -164,7 +187,45 @@ export function initAuthTracking() {
     if (step && !toGoogle && signedOut()) sendClosed('left_page')
   })
 
+  /** Someone who left for Google and is here again without an account. */
+  const watchGoogleReturn = () => {
+    let left = 0
+    try {
+      left = Number(sessionStorage.getItem(GOOGLE_KEY))
+      sessionStorage.removeItem(GOOGLE_KEY)
+    } catch {
+      return
+    }
+    if (!left) return
+    const seconds = Math.round((Date.now() - left) / 1000)
+    let done = false
+    const report = () => {
+      if (done) return
+      done = true
+      // Signed in, or Google worked and only the terms are missing
+      if (!signedOut() || step === 'complete') return
+      const { signUp, signIn } = clerk()?.client ?? {}
+      const error =
+        signUp?.verifications?.externalAccount?.error ??
+        signIn?.firstFactorVerification?.error
+      trackEvent('auth_google_returned', {
+        app: inApp(),
+        seconds,
+        code: error?.code ?? 'none',
+      })
+    }
+    // Clerk needs a moment to open the session or the terms
+    window.setTimeout(report, 4000)
+    window.addEventListener('pagehide', report)
+  }
+  // Going back can show the page as it was, without loading it again
+  window.addEventListener('pageshow', ({ persisted }) => {
+    if (persisted) watchGoogleReturn()
+  })
+
   return {
+    /** Called once Clerk has loaded: how Google went, if they come from there. */
+    watchGoogleReturn,
     /** Called once Clerk has loaded: its server's reasons for refusing. */
     watchErrors() {
       clerk()?.__internal_onAfterResponse?.((request, response) => {

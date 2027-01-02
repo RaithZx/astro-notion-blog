@@ -1,0 +1,5 @@
+# Read by Nixpacks when Coolify builds the site.
+# A deploy failed on 2 Jan 2027 because npm ci hit "esbuild ETXTBSY", a passing
+# error. Install scripts now run one at a time, and a failed install gets one retry.
+[phases.install]
+cmds = ["npm ci --foreground-scripts || npm ci --foreground-scripts"]

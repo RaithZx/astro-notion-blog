@@ -46,5 +46,6 @@ const consent = join.consent
   >
     {contentGate.cta}
   </button>
-  <p class="m-0 mt-3 text-center text-xs leading-relaxed text-on-surface-variant" set:html={consent} />
+  <!-- The side padding keeps the links clear of the "back to top" button -->
+  <p class="m-0 mt-3 px-8 text-center text-xs leading-relaxed text-on-surface-variant" set:html={consent} />
 </form>

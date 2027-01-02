@@ -138,6 +138,9 @@ Optional platform env for canonical `site` URL in `astro.config.mjs` (if unset, 
 - `src/lib/auth-tracking.ts` measures the steps before the account, in this order: `gate_cta_viewed` (the wall's button on screen), `auth_clicked` (any button; `ready: false` if Clerk was still loading), `auth_form_viewed`, `auth_form_started`, `auth_form_submitted`, `auth_code_viewed`. With Google: `auth_google_clicked`, then `auth_details_viewed` (terms to accept on the way back) or `auth_google_returned` (back without an account; `app` is the Instagram or Facebook browser, `code` is Clerk's reason). Also `auth_error` (`field`, `code`), `auth_closed` (`step`, `how`, `seconds`) and `auth_unavailable` (Clerk never loaded). It reads the steps from Clerk's class names, so check it after a major Clerk update
 - `account_activated`: someone used the link in the activation email. `ligadu-backoffice` sends that email (text in `email.activation`, served at `/activation-strings.json`) and brings them to `/?konta=ativadu`
 
+### Leaving an article in Umami
+- `reading_time` is sent when someone leaves after more than 5 seconds, `article_left_early` when they leave before. The second one carries `opened_in`, the seconds the page took to open, to tell a slow page from a visitor who wasn't interested. Whoever leaves before the page opens isn't counted at all
+
 ### Link in bio (`/links`)
 - The address in the Instagram bio. Rendered on request, 24 articles: the newest one first, then the others by the last day they came out or were posted on Instagram (`InstagramAt`)
 - `ligadu-backoffice` writes `InstagramAt` and `InstagramImage` (the post's first image) in Notion. Without that image, or without those properties, the page shows the article's cover

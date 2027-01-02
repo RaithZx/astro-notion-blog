@@ -879,6 +879,8 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
           const depthMarkers = { 25: false, 50: false, 75: false, 90: false, 100: false };
           let maxScrollDepth = 0;
           const pageLoadTime = Date.now();
+          // Seconds from the tap to a page that can be read, for article_left_early
+          const openedIn = Math.round(performance.now() / 100) / 10;
           const endMarker = document.getElementById(isPreview ? 'content-gate' : 'article-content-end');
 
           function calculateScrollDepth() {
@@ -960,12 +962,24 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
           let isActive = true;
           let totalActiveTime = 0;
           let readingTimeSent = false;
+          let leftEarlySent = false;
 
           function sendReadingTime() {
             if (readingTimeSent) return;
             const totalSeconds = Math.round(totalActiveTime / 1000);
             // Only track if user spent meaningful time (>5 seconds)
-            if (totalSeconds <= 5) return;
+            if (totalSeconds <= 5) {
+              // Too short to be reading. Says if the page was slow to open.
+              if (leftEarlySent) return;
+              leftEarlySent = true;
+              window.umami.track('article_left_early', {
+                ...articleProps,
+                seconds: totalSeconds,
+                opened_in: openedIn,
+                scroll_depth: maxScrollDepth
+              });
+              return;
+            }
             readingTimeSent = true;
             window.umami.track('reading_time', {
               ...articleProps,

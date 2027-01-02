@@ -17,11 +17,12 @@ import '@fontsource/space-grotesk/700.css'
 import '@fontsource/material-symbols-outlined/400.css'
 import '../styles/globals.css'
 import { PUBLIC_GA_TRACKING_ID, ENABLE_LIGHTBOX, COMING_SOON, PUBLIC_ADSENSE_PUBLISHER_ID, SUPPORT_URL } from '../server-constants.ts'
-import { isCopyReviewed } from '../lib/ui-copy.ts'
+import { isCopyReviewed, isJoinReady } from '../lib/ui-copy.ts'
 import { getDatabase, getAllTags } from '../lib/notion/client.ts'
 import { getNavLink, getTagLink, getStaticFilePath, filePath } from '../lib/blog-helpers.ts'
 import '../styles/syntax-coloring.css'
 import GoogleAnalytics from '../components/GoogleAnalytics.astro'
+import JoinForm from '../components/JoinForm.astro'
 import SearchModal from '../components/SearchModal.astro'
 import ComingSoon from '../components/ComingSoon.astro'
 import SocialIcons from '../components/SocialIcons.astro'
@@ -50,6 +51,7 @@ const SITE_NAME = 'Ligadu'
 
 // Support placements whose copy the linguist hasn't approved stay hidden.
 const showHeaderSupport = isCopyReviewed(app.layout.headerSupportCta)
+const showActivated = isCopyReviewed(app.activated.message)
 const showWelcomeSupport = isCopyReviewed(
   app.welcome.heading,
   app.welcome.body,
@@ -451,6 +453,49 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
     
     <BackToTop />
 
+    <!-- Opened by every sign-up button outside the article wall. It closes only
+         with its own button, so a tap beside it doesn't lose what was typed. -->
+    {isJoinReady && (
+      <dialog
+        id="ligadu-join-dialog"
+        aria-labelledby="ligadu-join-title"
+        class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 bg-surface-container-lowest p-6 pt-12 text-center shadow-ambient backdrop:bg-black/50"
+      >
+        <button
+          type="button"
+          class="ligadu-join-close absolute right-3 top-3 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-on-surface-variant"
+          aria-label={app.welcome.closeAriaLabel}
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+        <h2 id="ligadu-join-title" class="m-0 mb-2 font-headline text-2xl font-bold text-on-surface">{app.contentGate.heading}</h2>
+        <p class="m-0 mb-6 leading-relaxed text-on-surface-variant">{app.contentGate.subheading}</p>
+        <JoinForm id="dialog" />
+      </dialog>
+    )}
+    {isJoinReady && (
+      <p
+        id="ligadu-joined"
+        class="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-sm z-[80] m-0 rounded-2xl bg-surface-container-lowest p-5 font-bold font-headline text-on-surface shadow-ambient border border-outline-variant/30"
+        role="status"
+        hidden
+      >
+        {app.join.joined}
+      </p>
+    )}
+
+    <!-- Shown to people arriving from the link in the activation email -->
+    {showActivated && (
+      <p
+        id="ligadu-activated"
+        class="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-sm z-[80] m-0 rounded-2xl bg-surface-container-lowest p-5 font-bold font-headline text-on-surface shadow-ambient border border-outline-variant/30"
+        role="status"
+        hidden
+      >
+        {app.activated.message}
+      </p>
+    )}
+
     <!-- One-time thank-you shown right after someone creates an account (see maybeShowWelcomeSupport) -->
     {showWelcomeSupport && (
       <div
@@ -563,6 +608,7 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
       import { initScrollFade } from '../lib/scroll-fade-init'
       import { rememberAuthOrigin, trackAccountCreated } from '../lib/account-tracking'
       import { initAuthTracking } from '../lib/auth-tracking'
+      import { initJoinForms, isReader } from '../lib/join-form'
       import { trackEvent } from '../lib/umami'
       initScrollFade()
 
@@ -580,8 +626,14 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
         }
 
         function setupLigaduAuthChrome() {
+          var joinForms = initJoinForms();
           function syncAuthPanels() {
             var c = window.Clerk;
+            // Someone who only gave an email has no account menu, and nothing to sign in to
+            if (isReader() && !(c && c.user)) {
+              document.querySelectorAll('.ligadu-auth-when-signed-out').forEach(function (el) { el.classList.add('ligadu-auth-hide'); });
+              return;
+            }
             if (!c || !c.loaded) return;
             var signedOut = document.querySelectorAll('.ligadu-auth-when-signed-out');
             var signedIn = document.querySelectorAll('.ligadu-auth-when-signed-in');
@@ -600,6 +652,7 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
             if (signUp) c.openSignUp({ afterSignUpUrl: redirectUrl, afterSignInUrl: redirectUrl });
             else c.openSignIn({ afterSignInUrl: redirectUrl });
           }
+          syncAuthPanels();
           var authTracking = initAuthTracking();
           document.body.addEventListener('click', function (e) {
             var t = e.target;
@@ -612,6 +665,11 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
             e.preventDefault();
             var ready = Boolean(window.Clerk && window.Clerk.loaded);
             rememberAuthOrigin(button, ready);
+            if (document.getElementById('ligadu-join-dialog')) {
+              var place = button.closest('[data-auth-placement]');
+              joinForms.open((place && place.getAttribute('data-auth-placement')) || 'other');
+              return;
+            }
             if (ready) { openAuth(Boolean(signUpBtn)); return; }
             // On a slow connection Clerk can take seconds to load. Open the
             // form when it does, instead of ignoring the tap.
@@ -625,6 +683,7 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
           waitForClerkLoaded(30000).then(function () {
             if (!window.Clerk) return;
             authTracking.watchErrors();
+            authTracking.watchGoogleReturn();
             syncAuthPanels();
             window.Clerk.addListener(syncAuthPanels);
             maybeShowWelcomeSupport();
@@ -634,6 +693,19 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
           });
         }
         setupLigaduAuthChrome();
+
+        // ligadu-backoffice sends people here once their activation link worked
+        var address = new URL(window.location.href);
+        if (address.searchParams.get('konta') === 'ativadu') {
+          address.searchParams.delete('konta');
+          window.history.replaceState(null, '', address);
+          trackEvent('account_activated', {});
+          var activatedNote = document.getElementById('ligadu-activated');
+          if (activatedNote) {
+            activatedNote.hidden = false;
+            setTimeout(function () { activatedNote.hidden = true; }, 8000);
+          }
+        }
 
         // Shows the thank-you note once per browser, only to an account created
         // in the last 15 minutes, so existing Members never see it.
@@ -852,6 +924,8 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
           const depthMarkers = { 25: false, 50: false, 75: false, 90: false, 100: false };
           let maxScrollDepth = 0;
           const pageLoadTime = Date.now();
+          // Seconds from the tap to a page that can be read, for article_left_early
+          const openedIn = Math.round(performance.now() / 100) / 10;
           const endMarker = document.getElementById(isPreview ? 'content-gate' : 'article-content-end');
 
           function calculateScrollDepth() {
@@ -917,11 +991,11 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
           });
 
           // Which posts make readers sign up or sign in from the wall
-          document.querySelectorAll('#content-gate .ligadu-open-sign-up, #content-gate .ligadu-open-sign-in').forEach(button => {
+          document.querySelectorAll('#content-gate .ligadu-open-sign-up, #content-gate .ligadu-open-sign-in, #content-gate .ligadu-join-submit').forEach(button => {
             button.addEventListener('click', () => {
               window.umami.track('gate_cta_clicked', {
                 ...articleProps,
-                action: button.classList.contains('ligadu-open-sign-up') ? 'sign_up' : 'sign_in'
+                action: button.classList.contains('ligadu-open-sign-in') ? 'sign_in' : 'sign_up'
               });
             });
           });
@@ -933,12 +1007,24 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
           let isActive = true;
           let totalActiveTime = 0;
           let readingTimeSent = false;
+          let leftEarlySent = false;
 
           function sendReadingTime() {
             if (readingTimeSent) return;
             const totalSeconds = Math.round(totalActiveTime / 1000);
             // Only track if user spent meaningful time (>5 seconds)
-            if (totalSeconds <= 5) return;
+            if (totalSeconds <= 5) {
+              // Too short to be reading. Says if the page was slow to open.
+              if (leftEarlySent) return;
+              leftEarlySent = true;
+              window.umami.track('article_left_early', {
+                ...articleProps,
+                seconds: totalSeconds,
+                opened_in: openedIn,
+                scroll_depth: maxScrollDepth
+              });
+              return;
+            }
             readingTimeSent = true;
             window.umami.track('reading_time', {
               ...articleProps,

@@ -1,0 +1,51 @@
+---
+import uiStrings from '../locales/ui-strings.json'
+import { getNavLink } from '../lib/blog-helpers.ts'
+
+interface Props {
+  /** Makes the field's id unique: a page can hold the wall and the window. */
+  id: string
+}
+
+const { id } = Astro.props
+const { join, contentGate, comingSoon } = uiStrings.app
+const link = (href: string, label: string) =>
+  `<a href="${getNavLink(href)}" target="_blank" class="text-primary underline underline-offset-2">${label}</a>`
+const consent = join.consent
+  .replace('{{terms}}', link('/termus', join.termsLabel))
+  .replace('{{privacy}}', link('/privasidadi', join.privacyLabel))
+---
+
+<form class="ligadu-join w-full max-w-sm mx-auto text-left" novalidate>
+  <label for={`join-${id}`} class="sr-only">{uiStrings.app.kontaktu.emailLabel}</label>
+  <!-- 16px text: a smaller size makes iPhones zoom in on the field -->
+  <input
+    id={`join-${id}`}
+    name="email"
+    type="email"
+    inputmode="email"
+    autocomplete="email"
+    autocapitalize="none"
+    spellcheck="false"
+    placeholder={comingSoon.emailPlaceholder}
+    aria-describedby={`join-${id}-error`}
+    class="w-full rounded-full border border-outline-variant bg-surface-container-lowest px-5 py-3.5 text-base text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+  />
+  <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
+  <p
+    id={`join-${id}-error`}
+    class="ligadu-join-error m-0 mt-2 px-5 text-sm text-error"
+    role="alert"
+    data-email={join.errorEmail}
+    data-retry={join.errorRetry}
+    hidden
+  ></p>
+  <button
+    type="submit"
+    class="ligadu-join-submit ds-btn-primary mt-3 w-full cursor-pointer py-3.5 text-base"
+  >
+    {contentGate.cta}
+  </button>
+  <!-- The side padding keeps the links clear of the "back to top" button -->
+  <p class="m-0 mt-3 px-8 text-center text-xs leading-relaxed text-on-surface-variant" set:html={consent} />
+</form>

@@ -235,6 +235,14 @@
       "hasAccount": "Dja ten konta?",
       "signIn": "Entra"
     },
+    "join": {
+      "consent": "[] Ora ki bu kontinua, bu ta konkorda ku {{terms}} i {{privacy}}.",
+      "termsLabel": "Régras di uzu",
+      "privacyLabel": "Régras di Privasidadi",
+      "errorEmail": "[] Djobe bu email. El parse ten un eru.",
+      "errorRetry": "[] Nu ka konsige gósi. Tenta otu bês.",
+      "joined": "[] 🎉 Dja bu pode lé tudu! 📩 Nu dja manda-u un email pa bu konfirma bu konta."
+    },
     "backToTop": {
       "ariaLabel": "Volta pa riba",
       "title": "Volta pa riba"
@@ -576,6 +584,9 @@
       "body": "Gosi bu ta resebe novu artigu na bu email. Si bu kre apoia nos trabadju, bu pode pâga-nu un kafé.",
       "cta": "☕ Apoia-nu",
       "closeAriaLabel": "Fitxa"
+    },
+    "activated": {
+      "message": "[] Bu email sta konfirmadu. Obrigadu!"
     }
   },
   "email": {
@@ -586,6 +597,13 @@
       "unsubscribe": "Sai di lista di email",
       "supportText": "Bu gosta di Ligadu? Bu pode apoia-nu ku un kafé.",
       "supportCta": " ☕ Apoia-nu"
+    },
+    "activation": {
+      "subject": "[] Benvindu na Ligadu! Konfirma bu email.",
+      "heading": "[] Benvindu na Ligadu!",
+      "body": "[] Dja bu pode lé tudu artigu. Klika na boton pa konfirma bu email i resebe kes artigu novu.",
+      "cta": "[] Konfirma email",
+      "ignore": "[] Si ka foi bo, ignora es email."
     }
   }
 }

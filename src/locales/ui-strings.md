@@ -246,7 +246,7 @@
 <!-- errorRetry: something failed on the site, not in what the person wrote. -->
 - errorRetry: Nu ka konsige gósi. Tenta otu bês.
 <!-- joined: small note shown when the article opens, right after joining. -->
-- joined: Dja bu pode lé tudu! Nu dja manda-u un email pa bu konfirma bu konta.
+- joined: 🎉 Dja bu pode lé tudu! 📩 Nu dja manda-u un email pa bu konfirma bu konta.
 
 ### backToTop
 

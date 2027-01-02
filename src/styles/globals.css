@@ -246,9 +246,11 @@
     @apply bg-surface-variant/60 backdrop-blur-[12px];
   }
 
-  /* Primary button — gradient + pill (DESIGN.md §5 Buttons) */
+  /* Primary button — gradient + pill (DESIGN.md §5 Buttons).
+     The gradient is the same blue in every theme, so the text is too:
+     on-primary turns dark in the dark themes and can't be read on it. */
   .ds-btn-primary {
-    @apply rounded-full border-0 font-bold text-on-primary bg-cta-primary bg-no-repeat transition-transform duration-200 active:scale-95;
+    @apply rounded-full border-0 font-bold text-on-primary-container bg-cta-primary bg-no-repeat transition-transform duration-200 active:scale-95;
     background-size: 100% 100%;
   }
   .ds-btn-primary:hover {

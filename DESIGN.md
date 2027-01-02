@@ -44,7 +44,7 @@ Depth here is atmospheric, not structural.
 ## 5. Components
 
 ### Buttons
-*   **Primary:** Rounded `full` (9999px). Background: Gradient `primary` to `primary_container`. Text: `on_primary`. No border.
+*   **Primary:** Rounded `full` (9999px). Background: Gradient `primary` to `primary_container`. Text: `on_primary_container`, which stays light in the dark themes. No border.
 *   **Secondary:** `surface_container_high` background with `on_secondary_container` text.
 *   **Tertiary:** Ghost style. No background; `primary` text with an underline that appears only on hover.
 

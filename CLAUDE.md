@@ -133,6 +133,13 @@ Optional platform env for canonical `site` URL in `astro.config.mjs` (if unset, 
 - Each topic shows its newest article first, then others that change every day (with each build). No article appears twice
 - Each section has `data-home-section`, the name Umami shows. `src/lib/home-tracking.ts` sends `home_scroll_depth`, `home_section_viewed` and `home_section_clicked`
 
+### Joining with an email alone
+- `JoinForm.astro` asks only for an email, in the article wall and in the window (`#ligadu-join-dialog`) that every other sign-up button opens. It replaces Clerk's window once no line of `app.join` in `ui-strings.md` starts with `[]` (`isJoinReady`); until then the site works as before
+- `/api/join` creates the Clerk account without a password and sets a signed cookie (`src/lib/reader-access.ts`) that opens the articles for 400 days. The cookie opens articles only, never an account, and the answer is the same for a known address, so no check of the email is needed to read
+- The account carries `activation: 'pending'` in its private metadata. `ligadu-backoffice` sends the welcome email and removes that mark when its link is used; article emails only go out after that
+- After joining, the page reloads at the paragraph where the reader stopped
+- In Umami it uses the events below with `form: 'email'`, and `join_completed` when the article opens. That one also counts people who join again on another device
+
 ### Accounts in Umami
 - `src/lib/account-tracking.ts` sends `account_created` once per new account, with the `page` and the button (`placement`) that opened the sign-in window, and `home_auth_clicked` for those buttons on the home page. Buttons take their name from the nearest `data-auth-placement`. Never send an email, name or account id
 - `src/lib/auth-tracking.ts` measures the steps before the account, in this order: `gate_cta_viewed` (the wall's button on screen), `auth_clicked` (any button; `ready: false` if Clerk was still loading), `auth_form_viewed`, `auth_form_started`, `auth_form_submitted`, `auth_code_viewed`. With Google: `auth_google_clicked`, then `auth_details_viewed` (terms to accept on the way back) or `auth_google_returned` (back without an account; `app` is the Instagram or Facebook browser, `code` is Clerk's reason). Also `auth_error` (`field`, `code`), `auth_closed` (`step`, `how`, `seconds`) and `auth_unavailable` (Clerk never loaded). It reads the steps from Clerk's class names, so check it after a major Clerk update

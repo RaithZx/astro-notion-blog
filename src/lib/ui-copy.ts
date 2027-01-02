@@ -1,3 +1,5 @@
+import uiStrings from '../locales/ui-strings.json'
+
 // Lines in src/locales/ui-strings.md that start with this marker are drafts the
 // linguist hasn't approved yet.
 export const PENDING_REVIEW_MARKER = '[]'
@@ -10,3 +12,6 @@ export function isCopyReviewed(...values: string[]): boolean {
     (value) => !value.trim().startsWith(PENDING_REVIEW_MARKER)
   )
 }
+
+/** The email-only form replaces Clerk's window once all its copy is approved. */
+export const isJoinReady = isCopyReviewed(...Object.values(uiStrings.app.join))

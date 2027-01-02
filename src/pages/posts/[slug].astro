@@ -29,10 +29,12 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro'
 import uiStrings from '../../locales/ui-strings.json'
 import { SUPPORT_URL } from '../../server-constants.ts'
 import { isCopyReviewed } from '../../lib/ui-copy.ts'
+import { hasReaderAccess } from '../../lib/reader-access.ts'
 
 const { slug } = Astro.params
 const { userId } = Astro.locals.auth()
-const isSignedIn = !!userId
+// With a Clerk session, or by having given an email in this browser
+const isSignedIn = !!userId || hasReaderAccess(Astro.cookies)
 const isCrawler = isKnownCrawler(Astro.request.headers.get('user-agent'))
 const showFullContent = isSignedIn || isCrawler
 

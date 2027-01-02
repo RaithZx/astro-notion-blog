@@ -235,6 +235,14 @@
       "hasAccount": "Dja ten konta?",
       "signIn": "Entra"
     },
+    "join": {
+      "consent": "[] Ao continuares, concordas com as {{terms}} e as {{privacy}}.",
+      "termsLabel": "Régras di uzu",
+      "privacyLabel": "Régras di Privasidadi",
+      "errorEmail": "[] Verifica o teu email. Parece ter um erro.",
+      "errorRetry": "[] Não conseguimos agora. Tenta outra vez.",
+      "joined": "[] Já podes ler tudo! Enviámos-te um email para confirmares a tua conta."
+    },
     "backToTop": {
       "ariaLabel": "Volta pa riba",
       "title": "Volta pa riba"
@@ -578,7 +586,7 @@
       "closeAriaLabel": "Fitxa"
     },
     "activated": {
-      "message": "[] A tua conta está ativa. Obrigado!"
+      "message": "[] O teu email está confirmado. Obrigado!"
     }
   },
   "email": {
@@ -591,11 +599,11 @@
       "supportCta": " ☕ Apoia-nu"
     },
     "activation": {
-      "subject": "[] Ativa a tua conta no Ligadu",
-      "heading": "[] Ativa a tua conta",
-      "body": "[] A tua conta já está criada. Carrega no botão para confirmares o teu email e receberes os artigos novos.",
-      "cta": "[] Ativar conta",
-      "ignore": "[] Se não criaste esta conta, ignora este email."
+      "subject": "[] Bem-vindo ao Ligadu! Confirma o teu email",
+      "heading": "[] Bem-vindo ao Ligadu!",
+      "body": "[] Já podes ler todos os artigos. Carrega no botão para confirmares o teu email e receberes os artigos novos.",
+      "cta": "[] Confirmar email",
+      "ignore": "[] Se não foste tu, ignora este email."
     }
   }
 }

@@ -236,6 +236,18 @@
 - hasAccount: Dja ten konta?
 - signIn: Entra
 
+### join
+<!-- The form that asks only for an email, in the article wall and in the window the other sign-up buttons open. Until every [] here is removed, the site keeps the old sign-up window. Its title and button come from contentGate, above. -->
+<!-- consent: small text under the button. {{terms}} and {{privacy}} are replaced by links with the two names below. -->
+- consent: [] Ao continuares, concordas com as {{terms}} e as {{privacy}}.
+- termsLabel: Régras di uzu
+- privacyLabel: Régras di Privasidadi
+- errorEmail: [] Verifica o teu email. Parece ter um erro.
+<!-- errorRetry: something failed on the site, not in what the person wrote. -->
+- errorRetry: [] Não conseguimos agora. Tenta outra vez.
+<!-- joined: small note shown when the article opens, right after joining. -->
+- joined: [] Já podes ler tudo! Enviámos-te um email para confirmares a tua conta.
+
 ### backToTop
 
 - ariaLabel: Volta pa riba
@@ -626,7 +638,7 @@
 
 ### activated
 <!-- Small note shown when someone arrives from the link in the activation email. Not shown until the [] is removed. -->
-- message: [] A tua conta está ativa. Obrigado!
+- message: [] O teu email está confirmado. Obrigado!
 
 ## email
 
@@ -645,12 +657,12 @@
 - supportCta:  ☕ Apoia-nu
 
 ### activation
-<!-- Email sent right after someone creates an account, with a link that confirms the address. Lines marked [] are drafts in Portuguese, to be written in Kabuverdianu: this email will not send until every [] is removed. It does not affect new-article emails. -->
+<!-- Welcome email sent right after someone joins, with a link that confirms the address. Lines marked [] are drafts in Portuguese, to be written in Kabuverdianu: this email will not send until every [] is removed. It does not affect new-article emails. -->
 <!-- subject: the email's subject line. -->
-- subject: [] Ativa a tua conta no Ligadu
-- heading: [] Ativa a tua conta
+- subject: [] Bem-vindo ao Ligadu! Confirma o teu email
+- heading: [] Bem-vindo ao Ligadu!
 <!-- body: why to tap the button. Emails about new articles only start after that. -->
-- body: [] A tua conta já está criada. Carrega no botão para confirmares o teu email e receberes os artigos novos.
-- cta: [] Ativar conta
+- body: [] Já podes ler todos os artigos. Carrega no botão para confirmares o teu email e receberes os artigos novos.
+- cta: [] Confirmar email
 <!-- ignore: small footer text, for someone who didn't create the account. -->
-- ignore: [] Se não criaste esta conta, ignora este email.
+- ignore: [] Se não foste tu, ignora este email.

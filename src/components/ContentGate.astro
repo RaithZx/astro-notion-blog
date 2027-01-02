@@ -1,6 +1,8 @@
 ---
 import type { Block } from '../lib/interfaces.ts'
 import PostBody from './PostBody.astro'
+import JoinForm from './JoinForm.astro'
+import { isJoinReady } from '../lib/ui-copy.ts'
 import uiStrings from '../locales/ui-strings.json'
 
 interface Props {
@@ -23,6 +25,17 @@ const gate = uiStrings.app.contentGate
 )}
 
 <!-- id used by analytics: reaching it ends a preview read -->
+{isJoinReady ? (
+  <div id="content-gate" data-auth-placement="article_wall" class="max-w-2xl mx-auto pt-6 pb-16 px-6 text-center">
+    <h2 class="text-2xl font-bold font-headline text-on-background mb-2">
+      {gate.heading}
+    </h2>
+    <p class="text-on-surface-variant leading-relaxed mb-6 max-w-md mx-auto">
+      {gate.subheading}
+    </p>
+    <JoinForm id="wall" />
+  </div>
+) : (
 <div id="content-gate" data-auth-placement="article_wall" class="max-w-2xl mx-auto py-16 px-6 text-center">
   <!-- Lock icon -->
   <div class="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
@@ -69,3 +82,4 @@ const gate = uiStrings.app.contentGate
     </button>
   </p>
 </div>
+)}

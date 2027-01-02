@@ -17,11 +17,12 @@ import '@fontsource/space-grotesk/700.css'
 import '@fontsource/material-symbols-outlined/400.css'
 import '../styles/globals.css'
 import { PUBLIC_GA_TRACKING_ID, ENABLE_LIGHTBOX, COMING_SOON, PUBLIC_ADSENSE_PUBLISHER_ID, SUPPORT_URL } from '../server-constants.ts'
-import { isCopyReviewed } from '../lib/ui-copy.ts'
+import { isCopyReviewed, isJoinReady } from '../lib/ui-copy.ts'
 import { getDatabase, getAllTags } from '../lib/notion/client.ts'
 import { getNavLink, getTagLink, getStaticFilePath, filePath } from '../lib/blog-helpers.ts'
 import '../styles/syntax-coloring.css'
 import GoogleAnalytics from '../components/GoogleAnalytics.astro'
+import JoinForm from '../components/JoinForm.astro'
 import SearchModal from '../components/SearchModal.astro'
 import ComingSoon from '../components/ComingSoon.astro'
 import SocialIcons from '../components/SocialIcons.astro'
@@ -452,6 +453,37 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
     
     <BackToTop />
 
+    <!-- Opened by every sign-up button outside the article wall. It closes only
+         with its own button, so a tap beside it doesn't lose what was typed. -->
+    {isJoinReady && (
+      <dialog
+        id="ligadu-join-dialog"
+        aria-labelledby="ligadu-join-title"
+        class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 bg-surface-container-lowest p-6 pt-12 text-center shadow-ambient backdrop:bg-black/50"
+      >
+        <button
+          type="button"
+          class="ligadu-join-close absolute right-3 top-3 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-on-surface-variant"
+          aria-label={app.welcome.closeAriaLabel}
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+        <h2 id="ligadu-join-title" class="m-0 mb-2 font-headline text-2xl font-bold text-on-surface">{app.contentGate.heading}</h2>
+        <p class="m-0 mb-6 leading-relaxed text-on-surface-variant">{app.contentGate.subheading}</p>
+        <JoinForm id="dialog" />
+      </dialog>
+    )}
+    {isJoinReady && (
+      <p
+        id="ligadu-joined"
+        class="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-sm z-[80] m-0 rounded-2xl bg-surface-container-lowest p-5 font-bold font-headline text-on-surface shadow-ambient border border-outline-variant/30"
+        role="status"
+        hidden
+      >
+        {app.join.joined}
+      </p>
+    )}
+
     <!-- Shown to people arriving from the link in the activation email -->
     {showActivated && (
       <p
@@ -576,6 +608,7 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
       import { initScrollFade } from '../lib/scroll-fade-init'
       import { rememberAuthOrigin, trackAccountCreated } from '../lib/account-tracking'
       import { initAuthTracking } from '../lib/auth-tracking'
+      import { initJoinForms, isReader } from '../lib/join-form'
       import { trackEvent } from '../lib/umami'
       initScrollFade()
 
@@ -593,8 +626,14 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
         }
 
         function setupLigaduAuthChrome() {
+          var joinForms = initJoinForms();
           function syncAuthPanels() {
             var c = window.Clerk;
+            // Someone who only gave an email has no account menu, and nothing to sign in to
+            if (isReader() && !(c && c.user)) {
+              document.querySelectorAll('.ligadu-auth-when-signed-out').forEach(function (el) { el.classList.add('ligadu-auth-hide'); });
+              return;
+            }
             if (!c || !c.loaded) return;
             var signedOut = document.querySelectorAll('.ligadu-auth-when-signed-out');
             var signedIn = document.querySelectorAll('.ligadu-auth-when-signed-in');
@@ -613,6 +652,7 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
             if (signUp) c.openSignUp({ afterSignUpUrl: redirectUrl, afterSignInUrl: redirectUrl });
             else c.openSignIn({ afterSignInUrl: redirectUrl });
           }
+          syncAuthPanels();
           var authTracking = initAuthTracking();
           document.body.addEventListener('click', function (e) {
             var t = e.target;
@@ -625,6 +665,11 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
             e.preventDefault();
             var ready = Boolean(window.Clerk && window.Clerk.loaded);
             rememberAuthOrigin(button, ready);
+            if (document.getElementById('ligadu-join-dialog')) {
+              var place = button.closest('[data-auth-placement]');
+              joinForms.open((place && place.getAttribute('data-auth-placement')) || 'other');
+              return;
+            }
             if (ready) { openAuth(Boolean(signUpBtn)); return; }
             // On a slow connection Clerk can take seconds to load. Open the
             // form when it does, instead of ignoring the tap.
@@ -946,11 +991,11 @@ const allStructuredData = [organizationSchema, websiteSchema, ...structuredData]
           });
 
           // Which posts make readers sign up or sign in from the wall
-          document.querySelectorAll('#content-gate .ligadu-open-sign-up, #content-gate .ligadu-open-sign-in').forEach(button => {
+          document.querySelectorAll('#content-gate .ligadu-open-sign-up, #content-gate .ligadu-open-sign-in, #content-gate .ligadu-join-submit').forEach(button => {
             button.addEventListener('click', () => {
               window.umami.track('gate_cta_clicked', {
                 ...articleProps,
-                action: button.classList.contains('ligadu-open-sign-up') ? 'sign_up' : 'sign_in'
+                action: button.classList.contains('ligadu-open-sign-in') ? 'sign_in' : 'sign_up'
               });
             });
           });

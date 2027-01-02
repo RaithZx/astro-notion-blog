@@ -247,7 +247,9 @@ export function initAuthTracking() {
 
 /** The wall starts well above its button, so reaching one isn't seeing the other. */
 function watchWallButton() {
-  const button = document.querySelector('#content-gate .ligadu-open-sign-up')
+  const button = document.querySelector(
+    '#content-gate :is(.ligadu-open-sign-up, .ligadu-join-submit)'
+  )
   if (!button) return
   const slug =
     document.getElementById('article-start')?.dataset.articleSlug ?? ''

@@ -239,14 +239,14 @@
 ### join
 <!-- The form that asks only for an email, in the article wall and in the window the other sign-up buttons open. Until every [] here is removed, the site keeps the old sign-up window. Its title and button come from contentGate, above. -->
 <!-- consent: small text under the button. {{terms}} and {{privacy}} are replaced by links with the two names below. -->
-- consent: Ora ki bu kontinua, bu ta konkorda ku {{terms}} i {{privacy}}.
+- consent: [] Ora ki bu kontinua, bu ta konkorda ku {{terms}} i {{privacy}}.
 - termsLabel: Régras di uzu
 - privacyLabel: Régras di Privasidadi
-- errorEmail: Djobe bu email. El parse ten un eru.
+- errorEmail: [] Djobe bu email. El parse ten un eru.
 <!-- errorRetry: something failed on the site, not in what the person wrote. -->
-- errorRetry: Nu ka konsige gósi. Tenta otu bês.
+- errorRetry: [] Nu ka konsige gósi. Tenta otu bês.
 <!-- joined: small note shown when the article opens, right after joining. -->
-- joined: 🎉 Dja bu pode lé tudu! 📩 Nu dja manda-u un email pa bu konfirma bu konta.
+- joined: [] 🎉 Dja bu pode lé tudu! 📩 Nu dja manda-u un email pa bu konfirma bu konta.
 
 ### backToTop
 
@@ -638,7 +638,7 @@
 
 ### activated
 <!-- Small note shown when someone arrives from the link in the activation email. Not shown until the [] is removed. -->
-- message: Bu email sta konfirmadu. Obrigadu!
+- message: [] Bu email sta konfirmadu. Obrigadu!
 
 ## email
 
@@ -659,10 +659,10 @@
 ### activation
 <!-- Welcome email sent right after someone joins, with a link that confirms the address. This email will not send while any line here starts with []. It does not affect new-article emails. -->
 <!-- subject: the email's subject line. -->
-- subject: Benvindu na Ligadu! Konfirma bu email.
-- heading: Benvindu na Ligadu!
+- subject: [] Benvindu na Ligadu! Konfirma bu email.
+- heading: [] Benvindu na Ligadu!
 <!-- body: why to tap the button. Emails about new articles only start after that. -->
-- body: Dja bu pode lé tudu artigu. Klika na boton pa konfirma bu email i resebe kes artigu novu.
-- cta: Konfirma email
+- body: [] Dja bu pode lé tudu artigu. Klika na boton pa konfirma bu email i resebe kes artigu novu.
+- cta: [] Konfirma email
 <!-- ignore: small footer text, for someone who didn't create the account. -->
-- ignore: Si ka foi bo, ignora es email.
+- ignore: [] Si ka foi bo, ignora es email.
